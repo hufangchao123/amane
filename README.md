@@ -121,6 +121,18 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 
 库根与三个转移目录（待刮削输入、成功、失败）、`keep_source_dirs`（搬空后保留来源目录）、按库触发字幕 / 洗版 / 刷新。
 
+## 下载
+
+每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
+[Releases](https://github.com/hufangchao123/amane/releases)，资产名形如 `amane-enhance-<提交短号>.tar.gz`。
+
+```bash
+gunzip -c amane-enhance-3316b4c.tar.gz | docker load      # → amane-enhance:3316b4c
+docker compose -f deploy/docker-compose.yml up -d          # 记得先改 volume 路径
+```
+
+也可以自己从源码构建：`notes/BUILD-VM.md` 里有覆盖层构建、ffmpeg 安装与镜像层数上限这几条细节。
+
 ## 部署形态
 
 镜像名以 `amane-enhance` 开头、标签带提交短号，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号也带 `+enhance` 后缀（例如 `0.31.0+enhance`），页脚与 `/api/health` 都能看到。
