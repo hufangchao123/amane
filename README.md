@@ -124,7 +124,7 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 ## 下载
 
 每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
-[Releases](https://github.com/hufangchao123/amane/releases)，资产名形如 `amane-enhance-<提交短号>.tar.gz`。
+[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<提交短号>.tar.gz`。
 
 ```bash
 gunzip -c amane-enhance-3316b4c.tar.gz | docker load      # → amane-enhance:3316b4c
