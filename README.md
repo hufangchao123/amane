@@ -7,7 +7,7 @@
 **上游 [sqzw-x/amane](https://github.com/sqzw-x/amane) 的分支：在元数据服务之上，补一套媒体库日常运维能力**
 
 [![Upstream](https://img.shields.io/badge/上游-sqzw--x%2Famane-3385ff)](https://github.com/sqzw-x/amane)
-[![Base](https://img.shields.io/badge/基线-v0.29.0-lightgrey)](https://github.com/sqzw-x/amane/releases)
+[![Base](https://img.shields.io/badge/基线-v0.31.0-lightgrey)](https://github.com/sqzw-x/amane/releases)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
 [功能说明](#我们新增了什么) · [与上游的关系](#与上游的关系) · [部署形态](#部署形态) · [上游原始说明](#上游原始说明)
@@ -25,7 +25,7 @@
 Amane 在生产环境里跑起来之后，这些活通常要再挂一个独立面板来做。本分支做的事情就是：**把这些原本要靠外挂面板完成的运维动作，按上游的代码风格搬进 Amane 本体**，做到一个容器、一套配置、一份数据库、一个页面。
 
 - 上游源码：`github.com/sqzw-x/amane`（GPL-3.0）
-- 本分支基线：上游 `v0.29.0`（本地 tag `base-0.29.0`）
+- 本分支基线：上游 `v0.31.0`（本地 tag `base-0.29.0`）
 - 交付形态：在源码上构建的自建镜像 `amane:ops-<提交短号>`，上游代码结构、命名风格、命令入口一律保持不变
 
 ## 我们新增了什么
