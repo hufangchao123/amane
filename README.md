@@ -2,22 +2,111 @@
 
 <img src="assets/logo.svg" width="96" alt="Amane logo">
 
+# Amane（运维增强版）
+
+**上游 [sqzw-x/amane](https://github.com/sqzw-x/amane) 的分支：在元数据服务之上，补一套媒体库日常运维能力**
+
+[![Upstream](https://img.shields.io/badge/上游-sqzw--x%2Famane-3385ff)](https://github.com/sqzw-x/amane)
+[![Base](https://img.shields.io/badge/基线-v0.29.0-lightgrey)](https://github.com/sqzw-x/amane/releases)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+
+[功能说明](#我们新增了什么) · [与上游的关系](#与上游的关系) · [部署形态](#部署形态) · [上游原始说明](#上游原始说明)
+
+</div>
+
+---
+
+## 这是什么
+
+本仓库是 **Amane 的一个分支**，不是另起炉灶的新项目。
+
+[Amane](https://github.com/sqzw-x/amane) 本身是一个影片**元数据服务**：以番号为单位管理影片条目，多源刮削、字段级择优，并可把 NFO 与图片写到视频旁，供 Emby / Jellyfin 识别。它擅长「元数据」，但不负责「媒体库日常运转」——文件从哪来、什么时候搬、重复了怎么办、字幕缺了谁去补、删错了怎么回滚。
+
+Amane 在生产环境里跑起来之后，这些活通常要再挂一个独立面板来做。本分支做的事情就是：**把这些原本要靠外挂面板完成的运维动作，按上游的代码风格搬进 Amane 本体**，做到一个容器、一套配置、一份数据库、一个页面。
+
+- 上游源码：`github.com/sqzw-x/amane`（GPL-3.0）
+- 本分支基线：上游 `v0.29.0`（本地 tag `base-0.29.0`）
+- 交付形态：在源码上构建的自建镜像 `amane:ops-<提交短号>`，上游代码结构、命名风格、命令入口一律保持不变
+
+## 我们新增了什么
+
+按「日常会遇到什么麻烦」组织，每一行都是本分支新增的能力。
+
+| 功能 | 干什么用的 | 页面入口 |
+|---|---|---|
+| **字幕补全** | 按番号或按媒体库批量下载字幕，支持 subtitlecat / avsubtitles 等站点；缺字幕的番号单列清单（区分分卷、直链、站点没有、没试过四种原因），可逐条重试 | `/subtitles` |
+| **本地转写生成字幕** | 站点没有字幕时，用 Whisper 从音轨转写出字幕（ffmpeg 抽轨 + 响度归一 + VAD），可选再翻译成中文；批次进度可见、可取消 | `/subtitles` |
+| **一手字幕管理** | 上传、下载、删除某个视频旁的字幕文件；语言标记、扩展名白名单按库配置 | `/subtitles`、媒体详情 |
+| **洗版（本地 + STRM）** | 同一番号有多份时按多维度排序留一份、其余搬进洗版回收站；维度可排序：画质档位 → 字幕优劣 → 码率/体积 → 容器 → 路径；可对某组「全部保留」或「忽略」，回收站到期自动真删 | `/wash` |
+| **洗版自动执行判据** | 只有当两组差异足够明确（档位不同、或同档位体积差达到阈值且时长可比）才自动执行，避免把原盘换成预览片 | 设置 → 洗版 |
+| **刮削完成后转移** | 刮削成功/失败分别转移到指定目录，三个目录都可选；附属文件（字幕、NFO、图片）跟着视频走，重名自动加序号，库内索引同步改路径 | 媒体库设置 |
+| **NFO 修补** | 批量补全缺失的 `<thumb>`、去掉无效导演行；写入改为临时文件 + 原子替换，不会写出半截 XML | `/maintenance` |
+| **演员头像校验** | 判定头像链接是「正常 / 坏链 / 未知」三态，只有确认为坏链的才清空，避免误删 | `/maintenance` |
+| **媒体库刷新** | 整理、转移完成后自动触发 Emby 库刷新，也可以手动刷；多库任务按库分别刷新 | 媒体库页、任务页 |
+| **通知** | webhook / Bark / ServerChan / Telegram 多通道，任务失败、洗版结果、周报都可推；周报内容分区可配，标题与正文有长度上限 | `/notifications` |
+| **写操作留痕** | 记录谁在什么时候改了什么（含来源 IP、路径、结果），401/403 不落库、不记请求体，自动保留最近 5000 条 | `/audit` |
+| **任务与例行扩展** | 新增数据库整理（VACUUM + WAL 检查点）、字幕巡检、洗版扫描/执行、媒体库刷新等任务类型与例行任务；任务列表显示结果摘要（如「取到 1 / 缺 2」）并可展开子任务 | `/tasks`、`/schedules` |
+| **内置助理扩展** | 助理可以发起上述运维任务（19 种任务 + 9 类例行）、查库、查缺口；销毁类操作强制走审批；SQL 走只读沙箱并带表级黑名单 | `/agent` |
+| **设置页环境变量编辑器** | 直接在页面编辑启动期环境变量（`.env`）：写入前按配置模型校验，部署级键只读，已被容器环境变量接管的键置灰，敏感值以 `***` 占位不落明文 | 设置 → 环境变量 |
+| **稳定性与安全加固** | 磁盘读取改三态判定（存在/不存在/读不到），挂载抖动不再清空索引；文件监控加锁并展开整体移入的目录；转移与整理消除命名竞态；删除、清理、导出路径增加授权根与真实路径校验；插件按世代加载；配置与插件接口响应脱敏 | — |
+
+### 刻意没做的几件事
+
+- **115 中转**：网盘搬运交给专门的搬运工具做，本分支不重复实现。
+- **应用内备份面板**：数据库备份放在宿主机定时任务里更可靠，也避免备份逻辑和写事务抢锁。
+- **体检面板**：能读的指标已经分散在概览、任务、留痕页，不再单独做一个页面。
+
+## 与上游的关系
+
+- **不跟 `main`，只跟发版 tag**：上游 `main` 会被改写，tag 不会移动。
+- **同步方式**：`git replace --graft` 嫁接共同祖先 + `git fetch --deepen` 取足历史，再合并；两侧迁移脚本同父时用 `alembic merge` 生成一个空合并点，合并后跑全量测试。
+- **改动原则**：新增功能一律按上游分层（`handlers/` 放执行、`api/routes/` 放路由、`library/` 放库内逻辑、`db/repos/` 放存取），不引入新的框架依赖；前端沿用 Mantine + TanStack Router，文案保持中文。
+- **数据库**：每次加表、加列、删枚举成员都配 alembic 迁移；删任务类型时按枚举**名字**清理历史行，避免旧数据让列表接口报 `LookupError`。
+
+## 部署形态
+
+```yaml
+services:
+  amane:
+    image: amane:ops-<提交短号>
+    network_mode: bridge        # 需要与同网段的转写服务互通
+    user: "1000:1000"
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./data:/data
+      - /path/to/media:/media
+    environment:
+      AMANE_DATA_DIR: /data
+      AMANE_SAFE_DIRS: /media
+      TZ: Asia/Shanghai
+```
+
+- 镜像用覆盖层方式构建：`FROM amane:ops-<上一版>` → 删除旧包 → 替换 `site-packages/amane` 与 `web/dist` → 重建 `RECORD` → 以非 root 用户运行。这样每次构建只有几十秒，也不会残留历史模块。
+- 升级只需改 `image:` 再 `docker compose up -d --force-recreate`；数据在 `/data`（SQLite + 配置 + 日志 + 资源），媒体在 `/media`。
+- 启动时自动跑数据库迁移，迁移前自动备份。生成的 token 在 `/data/token`（`0600`），启动日志只打印指纹不再打印明文。
+
+## 许可
+
+上游为 GPL-3.0，本分支同样以 [GPL-3.0](LICENSE) 发布，保留上游版权与许可声明。
+
+---
+
+## 上游原始说明
+
+> 以下内容来自上游 `sqzw-x/amane` 的 README，保持原样，便于对照上游功能与文档。
+
+<div align="center">
+
 # Amane
 
 **AI 时代的私人影库**
 
 多源刮削 · 元数据管理 · 字段级择优 · 数据私有 · 自托管服务 · 智能体协同 · 多端覆盖 · 开放扩展 · Emby / Jellyfin 适配
 
-[![Release](https://img.shields.io/github/v/release/sqzw-x/amane?label=Release)](https://github.com/sqzw-x/amane/releases)
-[![Docker](https://img.shields.io/badge/Docker-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/sqzw-x/amane/pkgs/container/amane)
-[![Docs](https://img.shields.io/badge/文档-sqzw--x.github.io-3385ff)](https://sqzw-x.github.io/amane/)
-[![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-
 [用户文档](https://sqzw-x.github.io/amane/) · [下载](https://github.com/sqzw-x/amane/releases) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/sqzw-x/amane/issues/new/choose)
 
 </div>
-
----
 
 Amane 是一个影片**元数据服务**, 核心是数据库中以番号为单位的影片条目. 番号可以手工输入、按模板批量生成、从 RSS 订阅中发现, 也可以由智能体或媒体库扫描提交.
 
