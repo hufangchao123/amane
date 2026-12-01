@@ -1,3 +1,4 @@
+import errno
 import shutil
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -71,6 +72,13 @@ if TYPE_CHECKING:
     from ..net.http import WebClient
 
 logger = structlog.get_logger()
+
+_PARTIAL_SUFFIX = ".amane-partial"
+"""写库内产物时的临时后缀.
+
+与 `library/transfer.py::PARTIAL_SUFFIX` 同值但独立声明: 那边是搬运占位, 这里是写产物的
+临时名; 同值只为让扫描器一起忽略, 语义互不依赖.
+"""
 
 
 @dataclass
@@ -329,16 +337,32 @@ def _write_into_library(source: Path, target: Path) -> None:
     媒体服务器因此读不到产物. 先删掉旧产物再新建, 目标已存在时同样按新文件重写, 重跑整理
     即可修好旧产物.
 
-    不写临时文件再改名: 网盘挂载 (rclone 等) 对刚写入、尚未提交的对象不支持改名, 而写入
-    本身成功, 改名返回 EIO 会让整个整理任务中断. 目录不可写时删除与写入先后失败, 按失败
-    上报.
+    先写临时名再改名落定, 避免崩在写到一半时留下一个「看起来完整」的产物; 网盘挂载
+    (rclone 等) 对刚写入、尚未提交的对象不支持改名, 那时退回直写 —— 宁可少一层原子性,
+    也不要让整次整理因为改名报 EIO 而中断. 写完按体积核对一次, 不对就按失败上报.
     """
+    partial = target.with_name(f"{target.name}{_PARTIAL_SUFFIX}")
     try:
         target.unlink(missing_ok=True)
-        shutil.copyfile(source, target)
+        _copy_checked(source, partial)
+        try:
+            partial.replace(target)
+        except OSError:
+            # 网盘挂载 (rclone 等) 对刚写入、尚未提交的对象不支持改名: 改名失败时退回直写,
+            # 宁可少一层原子性, 也不要让整次整理因为改名报 EIO 而中断.
+            partial.unlink(missing_ok=True)
+            _copy_checked(source, target)
     except OSError as exc:
+        partial.unlink(missing_ok=True)
         logger.error("library write failed", source=str(source), target=str(target), error=str(exc))
         raise
+
+
+def _copy_checked(source: Path, target: Path) -> None:
+    """复制后按体积核对, 短路掉「写到一半」的产物."""
+    shutil.copyfile(source, target)
+    if target.stat().st_size != source.stat().st_size:
+        raise OSError(errno.EIO, "写入后体积不一致", str(target))
 
 
 @in_thread

@@ -622,3 +622,52 @@ async def test_extrafanart_names_fall_back_without_library(resource_store: Resou
 
     assert result.outcome is PlaceOutcome.PLACED
     assert sorted(p.name for p in paths.extrafanart_dir.iterdir()) == ["1.jpg", "2.jpg"]
+
+
+def test_write_into_library_leaves_no_partial(tmp_path: Path) -> None:
+    """正常落定后不留临时文件."""
+    source = tmp_path / "src.jpg"
+    source.write_bytes(b"image")
+    target = tmp_path / "dst.jpg"
+
+    _write_into_library(source, target)
+
+    assert target.read_bytes() == b"image"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["dst.jpg", "src.jpg"]
+
+
+def test_write_into_library_falls_back_when_rename_is_unsupported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """网盘挂载不支持改名时退回直写, 产物照样落定、不留临时文件."""
+    source = tmp_path / "src.jpg"
+    source.write_bytes(b"image")
+    target = tmp_path / "dst.jpg"
+
+    def refuse(self: Path, other: object) -> None:
+        raise OSError(5, "Input/output error")
+
+    monkeypatch.setattr(Path, "replace", refuse)
+
+    _write_into_library(source, target)
+
+    assert target.read_bytes() == b"image"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["dst.jpg", "src.jpg"]
+
+
+def test_write_into_library_rejects_truncated_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """写出的大小与源不一致时按失败上报, 不留半截产物."""
+    source = tmp_path / "src.jpg"
+    source.write_bytes(b"0123456789")
+    target = tmp_path / "dst.jpg"
+
+    def short_copy(src: Path, dst: Path) -> None:
+        Path(dst).write_bytes(b"012")
+
+    monkeypatch.setattr("amane.handlers.file.shutil.copyfile", short_copy)
+
+    with pytest.raises(OSError):
+        _write_into_library(source, target)
+
+    assert not target.exists()
+    assert [p.name for p in tmp_path.iterdir()] == ["src.jpg"]
