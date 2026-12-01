@@ -63,14 +63,77 @@ Amane 在生产环境里跑起来之后，这些活通常要再挂一个独立�
 - **改动原则**：新增功能一律按上游分层（`handlers/` 放执行、`api/routes/` 放路由、`library/` 放库内逻辑、`db/repos/` 放存取），不引入新的框架依赖；前端沿用 Mantine + TanStack Router，文案保持中文。
 - **数据库**：每次加表、加列、删枚举成员都配 alembic 迁移；删任务类型时按枚举**名字**清理历史行，避免旧数据让列表接口报 `LookupError`。
 
+## 界面
+
+截图取自一个空的演示实例（番号 `ABC-123`、`DEF-001` 是假数据），只用来看页面长什么样。
+
+### 字幕补全（`/subtitles`）
+
+![字幕补全（`/subtitles`）](docs/screenshots/subtitles.png)
+
+来源状态与缺口数量分开看：左边是当前启用的站点，中间是还缺字幕的份数与原因；下面按「网络下载 / 本地转写」两张卡分开操作，站点都没有时才走 whisper 转写。缺口清单里每条都写清原因（分卷不适用、网盘直链没有本体、上轮下载报错、站点没收录、还没试过）与尝试次数，可以逐条重试。
+
+### 洗版（`/wash`）
+
+![洗版（`/wash`）](docs/screenshots/wash.png)
+
+同番号多份文件按偏好挑一份留下：候选分组直接给出「保留 / 落选」与能释放多少空间，每一行都能手动改成「留这份」或「都留着」（决定会记住，下次扫描仍然生效）。搬走的文件进 `.amane_wash` 回收站，可以还原或清理。
+
+### 任务（`/tasks`）
+
+![任务（`/tasks`）](docs/screenshots/tasks.png)
+
+每个任务给一句话结果摘要（`取到 0 / 缺 2`、`生成 0 / 跳过 1`、`缺 6`），用颜色区分「正常 / 需要看一眼 / 失败」。逐文件的字幕与转写都是子任务，打开「含子任务」就能直接看到它们，不用先展开父节点。
+
+### 维护（`/maintenance`）
+
+![维护（`/maintenance`）](docs/screenshots/maintenance.png)
+
+NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷新任务列表。
+
+### 设置 · 洗版
+
+![设置 · 洗版](docs/screenshots/settings-wash.png)
+
+洗版偏好可以多选并排序（档位 → 字幕 → 码率 → 体积 → 容器），自动执行只在「档位更优、字幕不更差、时长接近、体积差达到阈值」时才动手，拿不准就只出候选。
+
+### 设置 · 通知
+
+![设置 · 通知](docs/screenshots/settings-notify.png)
+
+四种渠道（webhook / bark / serverchan / telegram），周报内容按段勾选（队列 / 任务类型 / 库 / 洗版 / 转移），下面是发送记录。
+
+### 设置 · 留痕
+
+![设置 · 留痕](docs/screenshots/settings-audit.png)
+
+写操作留痕：谁、什么时候、把什么改成了什么。401/403 不落库，也不记录请求体。
+
+### 设置 · 环境变量
+
+![设置 · 环境变量](docs/screenshots/settings-env.png)
+
+数据目录下 `.env` 的可视化编辑：可编辑 / 只读 / 被容器环境变量接管三类分开显示，敏感值以 `***` 回显、回写时保留原值；保存前先用 `ColdSettings` 预校验，写不进去就整体 422，不会留下半份坏配置。
+
+### 媒体库（`/libraries`）
+
+![媒体库（`/libraries`）](docs/screenshots/libraries.png)
+
+库根与三个转移目录（待刮削输入、成功、失败）、`keep_source_dirs`（搬空后保留来源目录）、按库触发字幕 / 洗版 / 刷新。
+
 ## 部署形态
+
+镜像名以 `amane-enhance` 开头、标签带提交短号，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号也带 `+enhance` 后缀（例如 `0.31.0+enhance`），页脚与 `/api/health` 都能看到。
+
+完整样例见 [`deploy/docker-compose.yml`](deploy/docker-compose.yml)，**容器名固定为 `amane`**：
 
 ```yaml
 services:
   amane:
-    image: amane:ops-<提交短号>
-    network_mode: bridge        # 需要与同网段的转写服务互通
+    image: amane-enhance:3316b4c   # 自己构建出来的标签
+    container_name: amane
     user: "1000:1000"
+    network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
     ports:
       - "8001:8000"
     volumes:
@@ -78,13 +141,15 @@ services:
       - /path/to/media:/media
     environment:
       AMANE_DATA_DIR: /data
+      AMANE_LOG_DIR: /data/logs
       AMANE_SAFE_DIRS: /media
       TZ: Asia/Shanghai
 ```
 
-- 镜像用覆盖层方式构建：`FROM amane:ops-<上一版>` → 删除旧包 → 替换 `site-packages/amane` 与 `web/dist` → 重建 `RECORD` → 以非 root 用户运行。这样每次构建只有几十秒，也不会残留历史模块。
+- **镜像构建**：以上游官方镜像为基（`FROM ghcr.io/sqzw-x/amane:<版本>`，依赖齐全、层数少）→ 删掉 `site-packages/amane` 与 `web/dist` → 放入本仓库的 `src/amane` 与构建好的 `web/dist` → 重建 `RECORD` → 以非 root 用户运行。别再层层叠加旧的自建镜像：层数会累积，超过 120 层后 `docker load` 会报 `max depth exceeded`。
+- 上游镜像不含 `ffmpeg`（本地转写要抽音轨），构建时 `apt-get install -y --no-install-recommends ffmpeg` 即可。
 - 升级只需改 `image:` 再 `docker compose up -d --force-recreate`；数据在 `/data`（SQLite + 配置 + 日志 + 资源），媒体在 `/media`。
-- 启动时自动跑数据库迁移，迁移前自动备份。生成的 token 在 `/data/token`（`0600`），启动日志只打印指纹不再打印明文。
+- 启动时自动跑数据库迁移，迁移前自动备份。生成的 token 在 `/data/token`（`0600`），启动日志只打印指纹不打印明文。
 
 ## 文档
 
