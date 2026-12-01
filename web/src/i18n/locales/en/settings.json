@@ -144,6 +144,14 @@
       "history_max_sessions": {
         "label": "Session History Capacity",
         "description": "Max sessions kept in the history hot cache (LRU)"
+      },
+      "retry_initial_s": {
+        "label": "Retry backoff start (s)",
+        "description": "First wait before resending a failed request; doubles each time up to the cap"
+      },
+      "retry_max_s": {
+        "label": "Retry backoff cap (s)",
+        "description": "Upper bound of a single wait; retries themselves are unlimited until the run is stopped"
       }
     },
     "llm": {

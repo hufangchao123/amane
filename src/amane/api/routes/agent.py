@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 
 from ...agent import AgentService
+from ...agent.reasoning import split_embedded_thinking
 from ...db.models import DEFAULT_SESSION_TITLE, AgentSession
 from ..deps import AgentDep, RepoDep
 from ..models.agent import (
@@ -102,9 +103,10 @@ async def get_agent_trace(
     store = service.store_for(session_id)
     total = len(store.ui_events())
     rows = store.ui_events(None if limit == 0 else limit)
+    # 只取末尾 limit 行, 但切分要照做: 已落盘的内嵌 <think> 与直播同时被修正, 会话无需重跑
     return AgentTraceResponse(
         meta=store.read_meta(),
-        events=rows,
+        events=list(split_embedded_thinking(rows)),
         turn_running=service.is_turn_running(session_id),
         last_seq=store.last_seq,
         truncated=len(rows) < total,

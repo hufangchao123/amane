@@ -96,7 +96,6 @@ def redact_hot(data: dict[str, Any]) -> dict[str, Any]:
                     site_cfg["cookie"] = dict.fromkeys(cookie, REDACTION_PLACEHOLDER)
                 if site_cfg.get("api_token"):
                     site_cfg["api_token"] = REDACTION_PLACEHOLDER
-                # 站点专用代理由用户填写, 允许 http://user:pass@host:port; 与 network.proxy 同口径.
                 if site_cfg.get("proxy"):
                     site_cfg["proxy"] = redact_proxy(str(site_cfg["proxy"]))
 
@@ -111,6 +110,10 @@ def redact_hot(data: dict[str, Any]) -> dict[str, Any]:
     media_server = out.get("media_server")
     if isinstance(media_server, dict) and media_server.get("api_key"):
         media_server["api_key"] = REDACTION_PLACEHOLDER
+
+    agent = out.get("agent")
+    if isinstance(agent, dict) and agent.get("api_key"):
+        agent["api_key"] = REDACTION_PLACEHOLDER
 
     network = out.get("network")
     if isinstance(network, dict):
@@ -148,7 +151,8 @@ def redact_hot(data: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-_SECRET_KEY_PARTS = ("api_key", "apikey", "token", "secret", "password", "cookie", "credential", "dsn")
+# proxy 也在此列: 代理地址带 userinfo 时本身就是凭据.
+_SECRET_KEY_PARTS = ("api_key", "apikey", "token", "secret", "password", "cookie", "credential", "dsn", "proxy")
 
 
 def _is_secret_key(key: object) -> bool:
@@ -287,19 +291,20 @@ def restore_redacted_placeholders(patch: dict[str, Any], current: dict[str, Any]
 
 
 def redact_proxy(proxy: str) -> str:
-    """剥离 proxy URL 中的 userinfo, 保留 scheme/host/port/path."""
-    try:
-        parts = urlsplit(proxy)
-        host = parts.hostname
-        port = parts.port
-    except ValueError:
+    """剥离 proxy URL 的 userinfo 并留占位标记; 解析不出主机的地址整体打码.
+
+    占位符留在 userinfo 位置而非直接删掉: 删掉得到的是另一个合法地址, 读记录的人会以为那就是原配置.
+    没有凭据的地址原样返回, 不因脱敏多出一个空标记.
+
+    站点专用代理由用户填写, 允许 ``http://user:pass@host:port``; 与 ``network.proxy`` 同口径.
+    """
+    parts = urlsplit(proxy)
+    if parts.hostname is None:
         return REDACTION_PLACEHOLDER
-    if host is None:
-        # 解析不出主机就不能原样回吐: 畸形串里可能就夹着 user:pass.
-        return REDACTION_PLACEHOLDER
-    # IPv6 主机必须补回方括号, 否则 ``2001:db8::1:1080`` 与端口无法区分.
-    display = f"[{host}]" if ":" in host else host
-    netloc = display if port is None else f"{display}:{port}"
+    userinfo, sep, authority = parts.netloc.rpartition("@")
+    if not sep or not userinfo:
+        return proxy
+    netloc = f"{REDACTION_PLACEHOLDER}@{authority}"
     return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
 
 

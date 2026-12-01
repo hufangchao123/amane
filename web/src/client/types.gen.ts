@@ -567,7 +567,7 @@ export type AgentTraceResponse = {
     /**
      * Events
      */
-    events: Array<UserMessageRow | ReasoningDeltaRow | TextDeltaRow | ToolCallRow | ToolResultRow | RequestUsageRow | TurnUsageRow | ApprovalsRow | ErrorRow | CancelledRow>;
+    events: Array<UserMessageRow | ReasoningDeltaRow | TextDeltaRow | ToolCallRow | ToolResultRow | RequestUsageRow | TurnUsageRow | ApprovalsRow | RetriedRow | ErrorRow | CancelledRow>;
     /**
      * Turn Running
      */
@@ -3513,7 +3513,7 @@ export type MetadataResponse = {
 /**
  * MetadataSortField
  */
-export type MetadataSortField = 'number' | 'title' | 'studio' | 'release' | 'created_at' | 'updated_at' | 'file_count' | 'score';
+export type MetadataSortField = 'number' | 'title' | 'studio' | 'release' | 'created_at' | 'updated_at' | 'file_count' | 'score' | 'random';
 
 /**
  * MetadataUserTagsRequest
@@ -4459,6 +4459,40 @@ export type RescrapeSubmission = {
  * 滚动补刮选取的实体种类. 每个已选项各自选取 limit 条.
  */
 export type RescrapeTarget = 'metadata' | 'actor';
+
+/**
+ * RetriedRow
+ *
+ * 一次失败请求的重试记录; 成功的那次不留行.
+ *
+ * 重试可能持续很久, 既不加行也不报错时页面只有转圈, 分不清是卡住还是在等.
+ */
+export type RetriedRow = {
+    /**
+     * Seq
+     */
+    seq?: number | null;
+    /**
+     * At
+     */
+    at?: string;
+    /**
+     * Type
+     */
+    type: 'retried';
+    /**
+     * Attempt
+     */
+    attempt: number;
+    /**
+     * Delay Ms
+     */
+    delay_ms: number;
+    /**
+     * Reason
+     */
+    reason: string;
+};
 
 /**
  * RoutineType
@@ -6655,6 +6689,10 @@ export type UserMessageRow = {
      * Text
      */
     text: string;
+    /**
+     * Message Id
+     */
+    message_id?: string | null;
 };
 
 /**
@@ -7204,6 +7242,14 @@ export type AgentConfig = {
      * Rate Limit
      */
     rate_limit?: number;
+    /**
+     * Retry Initial S
+     */
+    retry_initial_s?: number;
+    /**
+     * Retry Max S
+     */
+    retry_max_s?: number;
     /**
      * Sql Timeout Ms
      */
@@ -8443,6 +8489,12 @@ export type ListMetadataData = {
          * 参与语义排序的图片来源
          */
         semantic_kind?: 'all' | 'cover' | 'still';
+        /**
+         * Seed
+         *
+         * sort_by=random 时的随机种子, 32 位无符号; 该排序必须提供
+         */
+        seed?: number | null;
         /**
          * Actor Id
          *
@@ -9955,7 +10007,12 @@ export type DeleteFacetData = {
          */
         facet_id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * Add Rule
+         */
+        add_rule?: boolean;
+    };
     url: '/api/facets/{kind}/{facet_id}';
 };
 

@@ -135,6 +135,41 @@ async def test_target_occupied_returns_before_side_effects(resource_store: Resou
 
 
 @pytest.mark.asyncio
+async def test_stale_pointer_target_is_rebuilt(resource_store: ResourceStore, tmp_path: Path):
+    """视频源是 .strm 指针时, 旧目标不算占用: 覆盖内容并照常写附属文件."""
+    client = cast("WebClient", FakeClient())
+
+    src = tmp_path / "src" / "MIDV-123.strm"
+    src.parent.mkdir(parents=True)
+    src.write_text("https://s/new\n", encoding="utf-8")
+
+    paths = _paths(tmp_path / "out")
+    paths.video.parent.mkdir(parents=True)
+    dest = paths.video.with_suffix(".strm")
+    dest.write_text("https://s/old\n", encoding="utf-8")
+
+    mf = MediaFile(path=str(src), library_id=1)
+    meta = Metadata(number="MIDV-123", thumb_urls=["https://s/t.jpg"])
+
+    result = await execute_file_operations(
+        media_file=mf,
+        metadata=meta,
+        paths=paths,
+        move_mode=MoveMode.COPY,
+        resource_store=resource_store,
+        file_info=parse_file_info(src),
+        web_client=client,
+        config=HotSettings(),
+    )
+
+    assert result.outcome is PlaceOutcome.PLACED
+    assert dest.read_text(encoding="utf-8") == "https://s/new\n"
+    assert src.exists()
+    assert paths.thumb.exists()
+    assert paths.nfo.exists()
+
+
+@pytest.mark.asyncio
 async def test_unknown_target_state_returns_before_side_effects(
     resource_store: ResourceStore, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
@@ -456,15 +491,15 @@ def test_write_into_library_rewrites_existing_artifact(tmp_path: Path) -> None:
     assert target.stat().st_mode & 0o777 == probe.stat().st_mode & 0o777
 
 
-def test_write_into_library_keeps_target_on_write_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """写入失败时保留旧产物, 不留下临时文件, 并带上路径记一条错误日志."""
+def test_write_into_library_fails_on_write_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """写入失败时带上路径记一条错误日志并上报, 不留残骸."""
     source = tmp_path / "src.jpg"
+    source.write_bytes(b"image")
     target = tmp_path / "dst.jpg"
-    target.write_bytes(b"old")
     recorded: list[tuple[str, dict[str, object]]] = []
 
     def reject(*args: object, **kwargs: object) -> Path:
-        raise OSError(22, "Invalid argument")
+        raise OSError(5, "Input/output error")
 
     def record(event: str, **fields: object) -> None:
         recorded.append((event, fields))
@@ -475,8 +510,8 @@ def test_write_into_library_keeps_target_on_write_failure(tmp_path: Path, monkey
     with pytest.raises(OSError):
         _write_into_library(source, target)
 
-    assert target.read_bytes() == b"old"
-    assert [p.name for p in tmp_path.iterdir()] == ["dst.jpg"]
+    assert not target.exists()
+    assert [p.name for p in tmp_path.iterdir()] == ["src.jpg"]
     assert [(event, fields["source"], fields["target"]) for event, fields in recorded] == [
         ("library write failed", str(source), str(target))
     ]

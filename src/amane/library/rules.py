@@ -44,8 +44,8 @@ WASH_TRASH_DIRNAME = ".amane_wash"
 
 _IGNORED_DIRNAMES = frozenset({TRASH_DIRNAME, WASH_TRASH_DIRNAME})
 
-# .strm 在扫描扩展名里 (当正片入口), 但是路径指针不是视频字节; 大小过滤不把它当视频字节.
-_POINTER_EXTENSIONS = frozenset({".strm"})
+POINTER_EXTENSIONS = frozenset({".strm"})
+"""路径指针: 在扫描扩展名里 (当正片入口), 但内容是地址而不是视频字节, 大小过滤不按它算."""
 
 PARTIAL_SUFFIXES = frozenset({".!qb", ".part", ".crdownload", ".download", ".aria2"})
 """下载器写到一半的文件用这些后缀收尾 (qBittorrent 默认 ``.!qB``).
@@ -196,7 +196,7 @@ def is_video_media(path: Path, media_extensions: frozenset[str] | None = None) -
 
 def is_pointer_media(path: Path) -> bool:
     """指向别处媒体的路径文件 (.strm), 本地没有音轨与画面."""
-    return path.suffix.lower() in _POINTER_EXTENSIONS
+    return path.suffix.lower() in POINTER_EXTENSIONS
 
 
 def is_undersized_video(path: Path, min_file_size: int, media_extensions: frozenset[str] | None = None) -> bool:
@@ -211,7 +211,7 @@ def is_undersized_video(path: Path, min_file_size: int, media_extensions: frozen
     if min_file_size <= 0:
         return False
     suffix = path.suffix.lower()
-    if suffix in _POINTER_EXTENSIONS:
+    if suffix in POINTER_EXTENSIONS:
         return False
     if not is_video_media(path, media_extensions):
         return False

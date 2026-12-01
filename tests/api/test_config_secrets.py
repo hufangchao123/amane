@@ -82,8 +82,9 @@ class TestConfigSecrets:
         assert data["scraping"]["site_config"]["javdb"]["cookie"] == {"session": REDACTION_PLACEHOLDER}
         assert data["scraping"]["site_config"]["javdb"]["api_token"] == REDACTION_PLACEHOLDER
         assert data["notify"]["url"] == REDACTION_PLACEHOLDER
-        assert data["network"]["proxy"] == "http://127.0.0.1:7890"
-        assert data["network"]["browser"]["solver_url"] == "http://127.0.0.1:8191"
+        # 代理与解题服务地址只把 userinfo 换成占位符: 结构与端口保留, 读的人看得出该字段被改过
+        assert data["network"]["proxy"] == f"http://{REDACTION_PLACEHOLDER}@127.0.0.1:7890"
+        assert data["network"]["browser"]["solver_url"] == f"http://{REDACTION_PLACEHOLDER}@127.0.0.1:8191"
 
     @pytest.mark.asyncio(loop_scope="function")
     async def test_get_keeps_plain_fields(self, secrets_client: AsyncClient, secrets_app: FastAPI):

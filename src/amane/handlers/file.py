@@ -3,7 +3,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
-from uuid import uuid4
 
 import structlog
 
@@ -37,6 +36,7 @@ from ..organize import (
     TargetState,
     discover_subtitles,
     execute_organize,
+    is_rebuildable_pointer,
     place_subtitles,
     render_extrafanart_names,
     render_strm_content,
@@ -111,11 +111,12 @@ async def execute_file_operations(
         return FileOperationsResult(outcome=PlaceOutcome.FAILED, error=f"源文件不存在: {media_file.path}")
 
     # 目标被别的文件占用时立即返回: 不下载图片, 不写附属文件, 不改库内任何路径.
+    # 目标是可重建的 .strm 指针时继续, 由 execute_organize 换掉旧内容.
     # 读不出目标状态时同样立即返回, 但记为失败而不是冲突.
     # 目标路径必须与 execute_organize 同一算法: 模板写死扩展名时, 模板渲染结果与真实目标不同.
     dest = video_dest(paths.video.parent, paths.video.stem, source_path)
     check = await target_state(source_path, dest)
-    if check.state is TargetState.OCCUPIED:
+    if check.state is TargetState.OCCUPIED and not await is_rebuildable_pointer(source_path, dest):
         logger.warning("organize target occupied", source=str(source_path), dest=str(dest))
         return FileOperationsResult(outcome=PlaceOutcome.CONFLICT, conflict_target=dest)
     if check.state is TargetState.UNKNOWN:
@@ -271,7 +272,9 @@ async def commit_organized_media_file(
 ) -> None:
     """整理后的路径仍在本库内才改 path; 已离开本库且源路径不在磁盘上则删行.
 
-    目标路径已被另一行占用时删本行; 占用行缺少刮削字段则从本行补上.
+    目标路径已被另一行占用时删本行, 占用行缺少刮削字段则从本行补上. 占用判定经
+    ``update_media_file_path`` 与写入同处一个事务: 同一批里的两行落到同一目标时, 后一行
+    拿到占用行而不是 UNIQUE 失败, 整理不会整体中断.
     """
     if media.id is None:
         return
@@ -283,13 +286,13 @@ async def commit_organized_media_file(
             await repo.delete_media_file(media.id)
         return
 
-    occupant = await repo.get_media_file_by_path(str(placed))
-    if occupant is None or occupant.id == media.id:
-        updated = await repo.update_media_file(media.id, path=str(placed))
-        if updated is not None and library is not None:
-            await refresh_external_subtitle(repo, updated, library)
+    write = await repo.update_media_file_path(media.id, str(placed))
+    if write.updated is not None:
+        if library is not None:
+            await refresh_external_subtitle(repo, write.updated, library)
         return
-    if occupant.id is None:
+    occupant = write.occupant
+    if occupant is None or occupant.id is None:
         return
     occupant_updates: MediaFileUpdates = {}
     if occupant.metadata_id is None and media.metadata_id is not None:
@@ -323,21 +326,19 @@ def _write_into_library(source: Path, target: Path) -> None:
     """按新文件落盘库内产物: 模式位与 ACL 由目标目录决定, 不继承源文件.
 
     源在 data 目录, 那里通常只授予容器用户访问; 带上源的元数据会把这张 ACL 搬进媒体库,
-    媒体服务器因此读不到产物. 临时文件加改名也让目标已存在时同样按新文件重写, 重跑整理
+    媒体服务器因此读不到产物. 先删掉旧产物再新建, 目标已存在时同样按新文件重写, 重跑整理
     即可修好旧产物.
+
+    不写临时文件再改名: 网盘挂载 (rclone 等) 对刚写入、尚未提交的对象不支持改名, 而写入
+    本身成功, 改名返回 EIO 会让整个整理任务中断. 目录不可写时删除与写入先后失败, 按失败
+    上报.
     """
-    tmp = target.with_name(f".{target.name}.{uuid4().hex}.tmp")
     try:
-        shutil.copyfile(source, tmp)
-        tmp.replace(target)
+        target.unlink(missing_ok=True)
+        shutil.copyfile(source, target)
     except OSError as exc:
         logger.error("library write failed", source=str(source), target=str(target), error=str(exc))
         raise
-    finally:
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError as exc:
-            logger.debug("temp file cleanup skipped", path=str(tmp), error=str(exc))
 
 
 @in_thread
@@ -389,10 +390,10 @@ def _place_library_images(
         for name, p in extrafanart_targets:
             _write_into_library(p, paths.extrafanart_dir / name)
 
-    # 叠加水印 (thumb / poster).
+    # 叠加水印 (thumb / poster). 无配置时按水印默认关闭处理.
     wm = config.watermark if config is not None else WatermarkConfig()
-    if wm.enabled and file_info is not None:
-        jpeg_quality = config.scraping.jpeg_quality if config is not None else 95
+    if config is not None and wm.enabled and file_info is not None:
+        jpeg_quality = config.scraping.jpeg_quality
         if paths.thumb.exists():
             apply_cover_watermarks_from_info(
                 paths.thumb,

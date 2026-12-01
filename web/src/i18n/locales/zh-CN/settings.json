@@ -144,6 +144,14 @@
       "history_max_sessions": {
         "label": "会话历史内存容量",
         "description": "同时保留的会话历史上限 (LRU)"
+      },
+      "retry_initial_s": {
+        "label": "重试退避起始 (秒)",
+        "description": "请求失败后首次等待时长; 此后每次翻倍, 直到上限"
+      },
+      "retry_max_s": {
+        "label": "重试退避上限 (秒)",
+        "description": "单次等待的上限; 重试本身不设次数上限, 由用户停止回合终止"
       }
     },
     "llm": {
