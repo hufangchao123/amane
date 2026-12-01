@@ -671,3 +671,49 @@ def test_write_into_library_rejects_truncated_copy(tmp_path: Path, monkeypatch: 
 
     assert not target.exists()
     assert [p.name for p in tmp_path.iterdir()] == ["src.jpg"]
+
+
+@pytest.mark.asyncio
+async def test_target_occupied_by_pointer_is_rebuilt(resource_store: ResourceStore, tmp_path: Path):
+    """目标是一份旧 `.strm` 指针时按新地址重建, 不算冲突.
+
+    上游每天刷新网盘目录, 目标上的旧指针必须跟着换, 否则媒体服务器一直读旧地址;
+    符号链接与普通视频文件仍然按冲突拒绝.
+    """
+    client = cast("WebClient", FakeClient())
+
+    src = tmp_path / "src" / "MIDV-123.strm"
+    src.parent.mkdir(parents=True)
+    src.write_text("http://new/address\n")
+
+    base = tmp_path / "out"
+    stem = base / "MIDV-123"
+    paths = ResolvedPaths(
+        video=stem / "MIDV-123.strm",
+        thumb=stem / "thumb.jpg",
+        poster=stem / "poster.jpg",
+        fanart=stem / "fanart.jpg",
+        extrafanart_dir=stem / "extrafanart",
+        nfo=stem / "MIDV-123.nfo",
+        trailer=stem / "trailer.mp4",
+    )
+    paths.video.parent.mkdir(parents=True)
+    paths.video.write_text("http://old/address\n")
+
+    mf = MediaFile(path=str(src), library_id=1)
+    meta = Metadata(number="MIDV-123")
+
+    result = await execute_file_operations(
+        media_file=mf,
+        metadata=meta,
+        paths=paths,
+        move_mode=MoveMode.MOVE,
+        resource_store=resource_store,
+        file_info=parse_file_info(src),
+        web_client=client,
+        config=HotSettings(),
+    )
+
+    assert result.outcome is PlaceOutcome.PLACED
+    assert paths.video.read_text() == "http://new/address\n"
+    assert not src.exists()
