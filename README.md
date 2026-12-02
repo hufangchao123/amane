@@ -137,7 +137,7 @@ docker compose -f deploy/docker-compose.yml up -d          # 记得先改 volume
 
 镜像名以 `amane-enhance` 开头、标签带提交短号，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号也带 `+enhance` 后缀（例如 `0.31.0+enhance`），页脚与 `/api/health` 都能看到。
 
-完整样例见 [`deploy/docker-compose.yml`](deploy/docker-compose.yml)，**容器名固定为 `amane`**：
+完整步骤见 **[`docs/部署指南.md`](docs/部署指南.md)**（含逐条验证清单与故障排查）；compose 样例见 [`deploy/docker-compose.yml`](deploy/docker-compose.yml)，**容器名固定为 `amane`**：
 
 ```yaml
 services:
@@ -167,6 +167,7 @@ services:
 
 | 文件 | 内容 |
 |---|---|
+| [`docs/部署指南.md`](docs/部署指南.md) | 从发布包到跑起来的最短路径：取镜像、compose、首次配置、**验证清单**、升级回滚、备份恢复、故障排查（含实测记录） |
 | [`docs/功能与运维手册.md`](docs/功能与运维手册.md) | 操作口径的完整手册（25 节）：部署形态、数据模型、入库链路、任务体系、刮削与整理、洗版、字幕、NFO、头像、刷库、通知、留痕、助理、定时任务、配置总表、维护任务、备份恢复、版本升级、安全、已知边界、故障速查、插件 |
 | [`docs/插件开发指南.md`](docs/插件开发指南.md) | 第三方元数据源与播放源插件的目录约定、最小示例、契约、生命周期 |
 | [`docs/插件与内置功能边界.md`](docs/插件与内置功能边界.md) | 一项能力该做成插件还是内置的判据（一句话标准 + 五问决策树） |
