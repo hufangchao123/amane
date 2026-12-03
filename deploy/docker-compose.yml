@@ -11,7 +11,7 @@
 #   - user 与宿主媒体目录的属主对齐，否则整理出来的文件属主是 root
 services:
   amane:
-    image: amane-enhance:${AMANE_TAG:-ea1b6c68}
+    image: amane-enhance:${AMANE_TAG:-0.31.0-enhance.5}
     container_name: amane
     user: "${UID:-1000}:${GID:-1000}"
     network_mode: bridge

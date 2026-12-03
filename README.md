@@ -127,15 +127,30 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 
 库根与三个转移目录（待刮削输入、成功、失败）、`keep_source_dirs`（搬空后保留来源目录）、按库触发字幕 / 洗版 / 刷新。
 
+## 版本号与命名约定
+
+从 `v0.31.0-enhance.5` 起，四个地方用同一套编号，一眼能对上：
+
+| 地方 | 形式 | 例子 |
+|---|---|---|
+| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.31.0-enhance.5` |
+| Release 标签 | `v<同上>` | `v0.31.0-enhance.5` |
+| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.31.0-enhance.5.tar.gz` |
+| 页面「版本」/ `/api/health` | `<上游版本>+enhance.<序号>` | `0.31.0+enhance.5` |
+
+- 序号是「同一上游版本内的第 n 次发版」，上游升版后重置为 `.1`。
+- 源码提交号不参与命名，只写进镜像 label `org.opencontainers.image.revision`（`docker inspect` 可查）。
+- `v0.31.0-enhance.1` 到 `.4` 是旧命名（资产名带提交号），仅留档，不再沿用。
+
 ## 下载
 
 每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
 [Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<提交短号>.tar.gz`。
 
 ```bash
-curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.31.0-enhance.5/amane-enhance-ea1b6c68.tar.gz
-gunzip -c amane-enhance-ea1b6c68.tar.gz | docker load     # → amane-enhance:ea1b6c68（1.52 GB）
-AMANE_TAG=ea1b6c68 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
+curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.31.0-enhance.5/amane-enhance-0.31.0-enhance.5.tar.gz
+gunzip -c amane-enhance-0.31.0-enhance.5.tar.gz | docker load     # → amane-enhance:0.31.0-enhance.5（1.52 GB）
+AMANE_TAG=0.31.0-enhance.5 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
 ```
 
 实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
