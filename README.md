@@ -129,14 +129,14 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 
 ## 版本号与命名约定
 
-从 `v0.31.0-enhance.5` 起，四个地方用同一套编号，一眼能对上：
+从 `v0.31.0-enhance.6` 起，四个地方用同一套编号，一眼能对上：
 
 | 地方 | 形式 | 例子 |
 |---|---|---|
-| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.31.0-enhance.5` |
-| Release 标签 | `v<同上>` | `v0.31.0-enhance.5` |
-| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.31.0-enhance.5.tar.gz` |
-| 页面「版本」/ `/api/health` | `<上游版本>+enhance.<序号>` | `0.31.0+enhance.5` |
+| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.31.0-enhance.6` |
+| Release 标签 | `v<同上>` | `v0.31.0-enhance.6` |
+| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.31.0-enhance.6.tar.gz` |
+| 页面「版本」/ `/api/health` | `<上游版本>+enhance.<序号>` | `0.31.0+enhance.6` |
 
 - 序号是「同一上游版本内的第 n 次发版」，上游升版后重置为 `.1`。
 - 源码提交号不参与命名，只写进镜像 label `org.opencontainers.image.revision`（`docker inspect` 可查）。
@@ -145,12 +145,12 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 ## 下载
 
 每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
-[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.31.0-enhance.5.tar.gz`）。
+[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.31.0-enhance.6.tar.gz`）。
 
 ```bash
-curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.31.0-enhance.5/amane-enhance-0.31.0-enhance.5.tar.gz
-gunzip -c amane-enhance-0.31.0-enhance.5.tar.gz | docker load     # → amane-enhance:0.31.0-enhance.5（1.52 GB）
-AMANE_TAG=0.31.0-enhance.5 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
+curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.31.0-enhance.6/amane-enhance-0.31.0-enhance.6.tar.gz
+gunzip -c amane-enhance-0.31.0-enhance.6.tar.gz | docker load     # → amane-enhance:0.31.0-enhance.6（1.52 GB）
+AMANE_TAG=0.31.0-enhance.6 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
 ```
 
 实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
@@ -159,14 +159,14 @@ AMANE_TAG=0.31.0-enhance.5 docker compose -f deploy/docker-compose.yml up -d   #
 
 ## 部署形态
 
-镜像名以 `amane-enhance` 开头、标签是 `<上游版本>-enhance.<序号>`，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号对应 `<上游版本>+enhance.<序号>`（例如 `0.31.0+enhance.5`），页脚与 `/api/health` 都能看到。
+镜像名以 `amane-enhance` 开头、标签是 `<上游版本>-enhance.<序号>`，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号对应 `<上游版本>+enhance.<序号>`（例如 `0.31.0+enhance.6`），页脚与 `/api/health` 都能看到。
 
 完整步骤见 **[`docs/部署指南.md`](docs/部署指南.md)**（含逐条验证清单与故障排查）；compose 样例见 [`deploy/docker-compose.yml`](deploy/docker-compose.yml)，**容器名固定为 `amane`**：
 
 ```yaml
 services:
   amane:
-    image: amane-enhance:0.31.0-enhance.5   # 或写成 ${AMANE_TAG} 用环境变量覆盖
+    image: amane-enhance:0.31.0-enhance.6   # 或写成 ${AMANE_TAG} 用环境变量覆盖
     container_name: amane
     user: "1000:1000"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
