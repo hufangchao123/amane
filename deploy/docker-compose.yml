@@ -1,7 +1,7 @@
 # amane-enhance 的部署样例（本分支自建镜像）
 #
 # 用法：
-#   1. 把 image 换成你构建出来的标签（形如 amane-enhance:3316b4c）
+#   1. image 默认指向当前发布版; 用别的版本就设环境变量 AMANE_TAG=<提交短号>
 #   2. 按自己的路径改 data 与 media 的挂载
 #   3. docker compose up -d --force-recreate
 #
@@ -11,7 +11,7 @@
 #   - user 与宿主媒体目录的属主对齐，否则整理出来的文件属主是 root
 services:
   amane:
-    image: amane-enhance:3316b4c
+    image: amane-enhance:${AMANE_TAG:-ea1b6c68}
     container_name: amane
     user: "${UID:-1000}:${GID:-1000}"
     network_mode: bridge

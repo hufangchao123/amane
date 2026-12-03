@@ -133,9 +133,12 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 [Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<提交短号>.tar.gz`。
 
 ```bash
-gunzip -c amane-enhance-3316b4c.tar.gz | docker load      # → amane-enhance:3316b4c
-docker compose -f deploy/docker-compose.yml up -d          # 记得先改 volume 路径
+curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.31.0-enhance.5/amane-enhance-ea1b6c68.tar.gz
+gunzip -c amane-enhance-ea1b6c68.tar.gz | docker load     # → amane-enhance:ea1b6c68（1.52 GB）
+AMANE_TAG=ea1b6c68 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
 ```
+
+实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
 
 也可以自己从源码构建：`notes/BUILD-VM.md` 里有覆盖层构建、ffmpeg 安装与镜像层数上限这几条细节。
 
