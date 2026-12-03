@@ -19,7 +19,8 @@
     "logging": "Logging",
     "plugins": "Plugins",
     "audit": "Audit log",
-    "env": "Environment"
+    "env": "Environment",
+    "feature_tags": "Feature tags"
   },
   "config": {
     "loadError": "Failed to load configuration"
@@ -1133,6 +1134,12 @@
           }
         }
       }
+    },
+    "feature_tags": {
+      "favorite": {
+        "label": "Favorite tag",
+        "description": "User tag used to mark favorited titles and actors"
+      }
     }
   },
   "workerIntro": "Task engine: every action becomes a task row (queued, running, done or failed) that background workers claim up to the concurrency limit. Page buttons, the API and schedules only enqueue tasks. A finished task may queue the next one (for example organize after scrape); a failure never stops other tasks, and retrying creates a new task.",
@@ -1187,5 +1194,8 @@
     "restartConfirmBody": "Restarting interrupts running tasks and the page becomes unavailable. Restart now?",
     "restartConfirm": "Restart",
     "restartCancel": "Cancel"
+  },
+  "sections": {
+    "feature_tags": "Some features (such as favoriting movies and actors) are built on user tags; pick the tag they use here. Renaming only affects future marks — the existing tag and already marked entries stay unchanged"
   }
 }

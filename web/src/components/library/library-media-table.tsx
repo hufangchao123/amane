@@ -154,6 +154,8 @@ export interface LibraryMediaTableProps {
   page: number;
   sortBy: MediaSortField | undefined;
   order: SortOrder | undefined;
+  /** 可见集合的标识; 变化时清空多选. 见 useIdSelection. */
+  selectionScope: string;
   onPageChange: (page: number) => void;
   onSort: (field: MediaSortField) => void;
   trailing?: ReactNode;
@@ -171,6 +173,7 @@ export function LibraryMediaTable({
   page,
   sortBy,
   order,
+  selectionScope,
   onPageChange,
   onSort,
   trailing,
@@ -180,7 +183,9 @@ export function LibraryMediaTable({
   const { t, i18n } = useTranslation(["library", "common"]);
   const queryClient = useQueryClient();
   const limit = useUIStore((s) => s.pageSizes.libraryMedia);
-  const { selected, selectedIds, toggleOne, toggleAll, isAllSelected, clear } = useIdSelection();
+  const { selected, selectedIds, toggleOne, toggleAll, isAllSelected, clear } = useIdSelection(
+    `${selectionScope}:${limit}`,
+  );
   const [batchScraping, setBatchScraping] = useState(false);
   const [batchOrganizing, setBatchOrganizing] = useState(false);
   const [batchDeleting, setBatchDeleting] = useState(false);

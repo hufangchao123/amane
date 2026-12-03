@@ -121,6 +121,14 @@ Worker 替换不取消运行中任务: `_rebuild()` 构建新 worker 后旧 work
 - 洗版留哪一份由两组配置各自决定: `wash.prefer` 管本地文件 (`quality` 默认, 分辨率 → 码率 → 体积 / `largest` / `newest` / `oldest`), `wash.strm_prefer` 管 STRM 组 (`path` 默认, 容器 → 路径 / `definition` 文件名档位 / `newest` / `oldest`). 单维度策略不被画质翻盘; 体积与码率永不参与 STRM 组比较.
 - 周报内容由 `notify.sections` 勾选: `queue` / `types` / `library` / `wash`, 默认全选, 空列表只发标题.
 
+## `feature_tags` (Hot)
+
+某项功能按名称占用的用户标签, 当前只有 `favorite` (影片与演员收藏共用同一条标签). 名称去首尾空白后必须非空: 空名解析不出标签, 也不能表达「关闭」.
+
+改名只是换锚点: 既不重命名既有标签, 也不迁移已挂载的条目, 之后的操作落在新名上; 收藏态同样按当前名称判定, 旧名上的标记随即显示为未收藏. 端点每次调用现解析名称 (`api/support/feature_tags.py`), 因此不存在客户端缓存旧名的窗口.
+
+该标签就是一条普通用户标签, 分类页对它的改名 / 删除 / 合并全部照常生效, 不是缺陷也不设护栏: 上面这条「改名即换锚点」的语义对这两种入口一致. 直接改名会让既有收藏显示为未收藏, 删除或合并则连挂载一并消失 — 需要保留收藏时用配置改名, 不要动标签本身.
+
 ## `watermark` (Hot)
 
 只在 ORGANIZE 落盘封面时绘制, 不修改 Resource; 片库 CSS overlay 不读 `enabled`. 角标高度 = 图高 × `scale` (不按宽、不按 PNG 原图像素); `corners` 是 `x-frozen-keys` 五类到四角的映射, 同角按中字 / 无码 / 破解 / 流出 / 分辨率向内叠. PNG 覆盖仍是 `{data_dir}/watermarks/{stem}.png`; `480p` / `720p` 在同一目录层内回退别名 `sd` / `hd`.
