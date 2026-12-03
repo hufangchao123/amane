@@ -26,7 +26,7 @@ Amane 在生产环境里跑起来之后，这些活通常要再挂一个独立�
 
 - 上游源码：`github.com/sqzw-x/amane`（GPL-3.0）
 - 本分支基线：上游 `v0.31.0`（本地 tag `base-0.29.0`）
-- 交付形态：在源码上构建的自建镜像 `amane:ops-<提交短号>`，上游代码结构、命名风格、命令入口一律保持不变
+- 交付形态：在源码上构建的自建镜像 `amane-enhance:<上游版本>-enhance.<序号>`，上游代码结构、命名风格、命令入口一律保持不变
 
 ## 我们新增了什么
 
@@ -145,7 +145,7 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 ## 下载
 
 每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
-[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<提交短号>.tar.gz`。
+[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.31.0-enhance.5.tar.gz`）。
 
 ```bash
 curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.31.0-enhance.5/amane-enhance-0.31.0-enhance.5.tar.gz
@@ -159,14 +159,14 @@ AMANE_TAG=0.31.0-enhance.5 docker compose -f deploy/docker-compose.yml up -d   #
 
 ## 部署形态
 
-镜像名以 `amane-enhance` 开头、标签带提交短号，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号也带 `+enhance` 后缀（例如 `0.31.0+enhance`），页脚与 `/api/health` 都能看到。
+镜像名以 `amane-enhance` 开头、标签是 `<上游版本>-enhance.<序号>`，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号对应 `<上游版本>+enhance.<序号>`（例如 `0.31.0+enhance.5`），页脚与 `/api/health` 都能看到。
 
 完整步骤见 **[`docs/部署指南.md`](docs/部署指南.md)**（含逐条验证清单与故障排查）；compose 样例见 [`deploy/docker-compose.yml`](deploy/docker-compose.yml)，**容器名固定为 `amane`**：
 
 ```yaml
 services:
   amane:
-    image: amane-enhance:3316b4c   # 自己构建出来的标签
+    image: amane-enhance:0.31.0-enhance.5   # 或写成 ${AMANE_TAG} 用环境变量覆盖
     container_name: amane
     user: "1000:1000"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
