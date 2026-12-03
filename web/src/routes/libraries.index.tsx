@@ -1,8 +1,8 @@
 import { Anchor, Badge, Button, Group, Modal, Paper, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconFolders, IconPlus } from "@tabler/icons-react";
+import { IconChevronRight, IconFolders, IconPlus } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,9 +30,28 @@ export const Route = createFileRoute("/libraries/")({ component: LibrariesPage }
 
 function LibraryCard({ library, onEdit }: { library: LibraryResponse; onEdit: () => void }) {
   const { t } = useTranslation(["library", "common"]);
+  const navigate = useNavigate();
+  const open = () =>
+    void navigate({ to: "/libraries/$libraryId", params: { libraryId: String(library.id) } });
 
   return (
-    <Paper withBorder radius="md" p="md">
+    <Paper
+      withBorder
+      radius="md"
+      p="md"
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          open();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={t("openDetailAria", { name: library.name })}
+      style={{ cursor: "pointer" }}
+      className="library-card"
+    >
       <Group justify="space-between" wrap="wrap" align="flex-start">
         <Group gap="sm" align="flex-start" style={{ minWidth: 0 }}>
           <IconFolders size={22} style={{ marginTop: 2, flexShrink: 0 }} />
@@ -64,7 +83,10 @@ function LibraryCard({ library, onEdit }: { library: LibraryResponse; onEdit: ()
           </div>
         </Group>
 
-        <LibraryActionButtons library={library} onConfigure={onEdit} />
+        <Group gap="xs" wrap="nowrap" align="center" onClick={(event) => event.stopPropagation()}>
+          <LibraryActionButtons library={library} onConfigure={onEdit} />
+          <IconChevronRight size={18} opacity={0.45} aria-hidden />
+        </Group>
       </Group>
     </Paper>
   );
@@ -137,7 +159,12 @@ function LibrariesPage() {
   return (
     <Stack gap="md">
       <Group justify="space-between">
-        <Title order={2}>{t("title")}</Title>
+        <Stack gap={2}>
+          <Title order={2}>{t("title")}</Title>
+          <Text size="sm" c="dimmed">
+            {t("openHint")}
+          </Text>
+        </Stack>
         <Button
           leftSection={<IconPlus size={16} />}
           loading={schemaQuery.isPending}

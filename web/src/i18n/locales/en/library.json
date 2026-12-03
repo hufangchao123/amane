@@ -328,5 +328,7 @@
   },
   "embyRefresh": {
     "tooltip": "Refresh the Emby library"
-  }
+  },
+  "openHint": "Click a library card to open its details: media files, subtitles, missing list, cleanup",
+  "openDetailAria": "Open details of library {{name}}"
 }

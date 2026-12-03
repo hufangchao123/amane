@@ -316,5 +316,7 @@
   },
   "embyRefresh": {
     "tooltip": "刷新 Emby 媒体库"
-  }
+  },
+  "openHint": "点击媒体库卡片进入详情：媒体文件、字幕、空缺清单、清理",
+  "openDetailAria": "打开媒体库 {{name}} 的详情"
 }
