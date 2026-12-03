@@ -132,11 +132,15 @@ const MetaTableRow = memo(function MetaTableRow({
   onMerge,
   onDelete,
 }: MetaTableRowProps) {
-  const { t } = useTranslation(["metadata", "common"]);
+  const { t, i18n } = useTranslation(["metadata", "common"]);
   return (
     <Table.Tr bg={selected ? "var(--mantine-color-blue-light)" : undefined}>
       <Table.Td>
-        <Checkbox checked={selected} aria-label={item.number} onChange={() => onToggleOne(item.id)} />
+        <Checkbox
+          checked={selected}
+          aria-label={item.number}
+          onChange={() => onToggleOne(item.id)}
+        />
       </Table.Td>
       {SORTABLE_COLUMNS.map((field) => {
         const value = cellValue(item, field, i18n.language);
@@ -330,7 +334,7 @@ export function MetaTable({
   onPageChange,
   onSort,
 }: MetaTableProps) {
-  const { t, i18n } = useTranslation(["metadata", "common", "library"]);
+  const { t } = useTranslation(["metadata", "common", "library"]);
   const queryClient = useQueryClient();
   const limit = useUIStore((s) => s.pageSizes.metaList);
   const storedWidths = useUIStore((s) => s.metaColumnWidths);

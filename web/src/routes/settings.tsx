@@ -34,11 +34,11 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
-function SettingsPage() {
-  /** 没有配置项、只挂运维面板的分段: 这些 Tab 不出现在 schema 里. */
+/** 没有配置项、只挂运维面板的分段: 这些 Tab 不出现在 schema 里. */
 const PANEL_SECTIONS = ["audit", "env"] as const;
 
-const { t } = useTranslation("settings");
+function SettingsPage() {
+  const { t } = useTranslation("settings");
   const { section } = Route.useSearch();
   const navigate = Route.useNavigate();
   const narrow = useNarrowViewport("md");

@@ -11,6 +11,10 @@ import classes from "./comment-body.module.css";
 
 const REHYPE_PLUGINS: Options["rehypePlugins"] = [rehypeCommentTimestamps];
 
+/** 评论正文里的图片. 定义在组件外: 内联在 props 里每次渲染都是新组件, 会被 lint 拦下. */
+const renderCommentImage = ({ src, alt }: { src?: string; alt?: string }) =>
+  src ? <CommentImage src={src} alt={alt ?? ""} /> : null;
+
 type CommentBodyProps = {
   body: string;
   canSeek: boolean;
@@ -109,7 +113,7 @@ export const CommentBody = memo(function CommentBody({
         ) : (
           <>{children}</>
         ),
-      img: ({ src, alt }) => (src ? <CommentImage src={src} alt={alt ?? ""} /> : null),
+      img: renderCommentImage,
     }),
     [canSeek, interactive, onSeek, t],
   );

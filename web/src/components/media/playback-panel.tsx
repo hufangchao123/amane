@@ -414,9 +414,9 @@ export function PlaybackPanel({
         queryKey: getMetadataQueryKey({ path: { metadata_id: metadataId } }),
       });
     },
-    onError: (error) => {
+    onError: (cause) => {
       notifications.show({
-        message: extractErrorMessage(error, t("detail.playbackCommentFailed")),
+        message: extractErrorMessage(cause, t("detail.playbackCommentFailed")),
         color: "red",
       });
     },
