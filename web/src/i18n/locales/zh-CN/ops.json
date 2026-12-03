@@ -88,6 +88,28 @@
       "not_attempted": "还没试过",
       "pointer": "直链无法转写",
       "multi_disc": "分卷跳过"
+    },
+    "manage": {
+      "title": "字幕管理",
+      "hint": "按媒体库列出视频与它旁边的字幕文件；上传、下载、删除都在行尾的「管理」里",
+      "library": "媒体库",
+      "libraryPlaceholder": "先选一个媒体库",
+      "filter": "筛选",
+      "filter_all": "全部",
+      "filter_with": "有字幕",
+      "filter_without": "缺字幕",
+      "total": "共 {{total}} 个视频",
+      "empty": "这个库还没有已入库的视频，先跑一次扫描",
+      "loadFailed": "读取字幕盘点失败",
+      "noSubtitle": "没有字幕",
+      "manage": "管理",
+      "columns": {
+        "video": "视频文件",
+        "number": "番号",
+        "subtitle": "字幕文件",
+        "actions": "操作"
+      },
+      "gapHint": "想一次补一大批？去「字幕补全」页按库批量下载或转写"
     }
   },
   "wash": {

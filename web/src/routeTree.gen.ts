@@ -39,6 +39,7 @@ import { Route as MetaIndexRouteImport } from './routes/meta.index'
 import { Route as MetaMetadataIdRouteImport } from './routes/meta.$metadataId'
 import { Route as SavedQueriesIndexRouteImport } from './routes/saved-queries.index'
 import { Route as SavedQueriesQueryIdRouteImport } from './routes/saved-queries.$queryId'
+import { Route as SubtitlesManageRouteImport } from './routes/subtitles_.manage'
 import { Route as CatalogKindFacetIdRouteImport } from './routes/catalog.$kind_.$facetId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -191,6 +192,11 @@ const SavedQueriesQueryIdRoute = SavedQueriesQueryIdRouteImport.update({
   path: '/$queryId',
   getParentRoute: () => SavedQueriesRoute,
 } as any)
+const SubtitlesManageRoute = SubtitlesManageRouteImport.update({
+  id: '/subtitles_/manage',
+  path: '/subtitles/manage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatalogKindFacetIdRoute = CatalogKindFacetIdRouteImport.update({
   id: '/$kind_/$facetId',
   path: '/$kind/$facetId',
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/libraries/$libraryId': typeof LibrariesLibraryIdRoute
   '/meta/$metadataId': typeof MetaMetadataIdRoute
   '/saved-queries/$queryId': typeof SavedQueriesQueryIdRoute
+  '/subtitles/manage': typeof SubtitlesManageRoute
   '/actors/': typeof ActorsIndexRoute
   '/catalog/': typeof CatalogIndexRoute
   '/feeds/': typeof FeedsIndexRoute
@@ -249,6 +256,7 @@ export interface FileRoutesByTo {
   '/libraries/$libraryId': typeof LibrariesLibraryIdRoute
   '/meta/$metadataId': typeof MetaMetadataIdRoute
   '/saved-queries/$queryId': typeof SavedQueriesQueryIdRoute
+  '/subtitles/manage': typeof SubtitlesManageRoute
   '/actors': typeof ActorsIndexRoute
   '/catalog': typeof CatalogIndexRoute
   '/feeds': typeof FeedsIndexRoute
@@ -283,6 +291,7 @@ export interface FileRoutesById {
   '/libraries/$libraryId': typeof LibrariesLibraryIdRoute
   '/meta/$metadataId': typeof MetaMetadataIdRoute
   '/saved-queries/$queryId': typeof SavedQueriesQueryIdRoute
+  '/subtitles_/manage': typeof SubtitlesManageRoute
   '/actors/': typeof ActorsIndexRoute
   '/catalog/': typeof CatalogIndexRoute
   '/feeds/': typeof FeedsIndexRoute
@@ -318,6 +327,7 @@ export interface FileRouteTypes {
     | '/libraries/$libraryId'
     | '/meta/$metadataId'
     | '/saved-queries/$queryId'
+    | '/subtitles/manage'
     | '/actors/'
     | '/catalog/'
     | '/feeds/'
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/libraries/$libraryId'
     | '/meta/$metadataId'
     | '/saved-queries/$queryId'
+    | '/subtitles/manage'
     | '/actors'
     | '/catalog'
     | '/feeds'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/libraries/$libraryId'
     | '/meta/$metadataId'
     | '/saved-queries/$queryId'
+    | '/subtitles_/manage'
     | '/actors/'
     | '/catalog/'
     | '/feeds/'
@@ -406,6 +418,7 @@ export interface RootRouteChildren {
   SubtitlesRoute: typeof SubtitlesRoute
   TasksRoute: typeof TasksRoute
   WashRoute: typeof WashRoute
+  SubtitlesManageRoute: typeof SubtitlesManageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -620,6 +633,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedQueriesQueryIdRouteImport
       parentRoute: typeof SavedQueriesRoute
     }
+    '/subtitles_/manage': {
+      id: '/subtitles_/manage'
+      path: '/subtitles/manage'
+      fullPath: '/subtitles/manage'
+      preLoaderRoute: typeof SubtitlesManageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/catalog/$kind_/$facetId': {
       id: '/catalog/$kind_/$facetId'
       path: '/$kind/$facetId'
@@ -729,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   SubtitlesRoute: SubtitlesRoute,
   TasksRoute: TasksRoute,
   WashRoute: WashRoute,
+  SubtitlesManageRoute: SubtitlesManageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

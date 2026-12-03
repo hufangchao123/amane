@@ -5848,6 +5848,54 @@ export type SubtitleGenerationTestResponse = {
 };
 
 /**
+ * SubtitleInventoryItem
+ *
+ * 一个视频文件及其旁边的字幕: 供「字幕管理」页按库浏览.
+ */
+export type SubtitleInventoryItem = {
+    /**
+     * Media File Id
+     */
+    media_file_id: number;
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Number
+     */
+    number: string | null;
+    /**
+     * Has Subtitle
+     */
+    has_subtitle: boolean;
+    /**
+     * Extensions
+     */
+    extensions: Array<string>;
+    /**
+     * Files
+     */
+    files: Array<SubtitleFileEntry>;
+};
+
+/**
+ * SubtitleInventoryResponse
+ *
+ * 按库列出的字幕盘点: 分页, 一次最多 50 个视频.
+ */
+export type SubtitleInventoryResponse = {
+    /**
+     * Items
+     */
+    items: Array<SubtitleInventoryItem>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * SubtitleStatusResponse
  */
 export type SubtitleStatusResponse = {
@@ -11946,6 +11994,52 @@ export type ReleaseSemanticResponses = {
 };
 
 export type ReleaseSemanticResponse = ReleaseSemanticResponses[keyof ReleaseSemanticResponses];
+
+export type SubtitleInventoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Library Id
+         *
+         * Library to list
+         */
+        library_id: number;
+        /**
+         * Filter
+         *
+         * all=全部, with=只看有字幕的, without=只看缺字幕的
+         */
+        filter?: 'all' | 'with' | 'without';
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/subtitles/inventory';
+};
+
+export type SubtitleInventoryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SubtitleInventoryError = SubtitleInventoryErrors[keyof SubtitleInventoryErrors];
+
+export type SubtitleInventoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: SubtitleInventoryResponse;
+};
+
+export type SubtitleInventoryResponse2 = SubtitleInventoryResponses[keyof SubtitleInventoryResponses];
 
 export type ListSubtitleFilesData = {
     body?: never;

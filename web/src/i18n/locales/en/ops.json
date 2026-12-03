@@ -96,7 +96,29 @@
     "gapsFailedCount_one": "ops:subtitles.gapsFailedCount",
     "gapsFailedCount_other": "ops:subtitles.gapsFailedCount",
     "retryAll_one": "ops:subtitles.retryAll",
-    "retryAll_other": "ops:subtitles.retryAll"
+    "retryAll_other": "ops:subtitles.retryAll",
+    "manage": {
+      "title": "Subtitle manager",
+      "hint": "Lists each video in a library with the subtitle files next to it; upload, download and delete live in the row action",
+      "library": "Library",
+      "libraryPlaceholder": "Pick a library first",
+      "filter": "Filter",
+      "filter_all": "All",
+      "filter_with": "With subtitles",
+      "filter_without": "Missing subtitles",
+      "total": "{{total}} videos",
+      "empty": "This library has no indexed videos yet; run a scan first",
+      "loadFailed": "Failed to read the subtitle inventory",
+      "noSubtitle": "No subtitles",
+      "manage": "Manage",
+      "columns": {
+        "video": "Video file",
+        "number": "Number",
+        "subtitle": "Subtitle files",
+        "actions": "Actions"
+      },
+      "gapHint": "Need many at once? Use the \"Subtitle fill\" page to fetch or transcribe by library"
+    }
   },
   "wash": {
     "title": "Wash",

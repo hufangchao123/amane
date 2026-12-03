@@ -6897,6 +6897,91 @@
         }
       }
     },
+    "/api/subtitles/inventory": {
+      "get": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Subtitle Inventory",
+        "description": "按库盘点字幕: 一页最多 50 个视频, 每个视频带上它同目录里的字幕文件.\n\n供「字幕管理」页使用；扫描目录在 ``asyncio.to_thread`` 里做, 不阻塞事件循环。",
+        "operationId": "subtitle_inventory",
+        "parameters": [
+          {
+            "name": "library_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Library to list",
+              "title": "Library Id"
+            },
+            "description": "Library to list"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "with",
+                "without"
+              ],
+              "type": "string",
+              "description": "all=全部, with=只看有字幕的, without=只看缺字幕的",
+              "default": "all",
+              "title": "Filter"
+            },
+            "description": "all=全部, with=只看有字幕的, without=只看缺字幕的"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubtitleInventoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/subtitles/files": {
       "get": {
         "tags": [
@@ -17593,6 +17678,80 @@
         ],
         "title": "SubtitleGenerationTestResponse",
         "description": "转写端点的连通性探测结果: 只报能不能用, 不改任何配置."
+      },
+      "SubtitleInventoryItem": {
+        "properties": {
+          "media_file_id": {
+            "type": "integer",
+            "title": "Media File Id"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "has_subtitle": {
+            "type": "boolean",
+            "title": "Has Subtitle"
+          },
+          "extensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Extensions"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/SubtitleFileEntry"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "media_file_id",
+          "path",
+          "number",
+          "has_subtitle",
+          "extensions",
+          "files"
+        ],
+        "title": "SubtitleInventoryItem",
+        "description": "一个视频文件及其旁边的字幕: 供「字幕管理」页按库浏览."
+      },
+      "SubtitleInventoryResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SubtitleInventoryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "SubtitleInventoryResponse",
+        "description": "按库列出的字幕盘点: 分页, 一次最多 50 个视频."
       },
       "SubtitleStatusResponse": {
         "properties": {

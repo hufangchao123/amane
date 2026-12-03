@@ -7,7 +7,7 @@ import wave
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Annotated
+from typing import Annotated, Literal
 
 import httpx2
 import structlog
@@ -26,6 +26,8 @@ from ..models.subtitles import (
     SubtitleGapItem,
     SubtitleGapsResponse,
     SubtitleGenerationTestResponse,
+    SubtitleInventoryItem,
+    SubtitleInventoryResponse,
     SubtitleStatusResponse,
     SubtitleUploadResponse,
 )
@@ -189,6 +191,45 @@ def _list_subtitle_files(video: Path, allowed: set[str]) -> list[SubtitleFileEnt
             )
         )
     return files
+
+
+@router.get("/inventory", response_model=SubtitleInventoryResponse)
+async def subtitle_inventory(
+    repo: RepoDep,
+    library_id: Annotated[int, Query(description="Library to list")],
+    filter: Annotated[
+        Literal["all", "with", "without"],
+        Query(description="all=全部, with=只看有字幕的, without=只看缺字幕的"),
+    ] = "all",
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> SubtitleInventoryResponse:
+    """按库盘点字幕: 一页最多 50 个视频, 每个视频带上它同目录里的字幕文件.
+
+    供「字幕管理」页使用；扫描目录在 ``asyncio.to_thread`` 里做, 不阻塞事件循环。
+    """
+    library = await repo.get_library(library_id)
+    if library is None:
+        raise HTTPException(status_code=404, detail="媒体库不存在")
+    has_subtitle = {"all": None, "with": True, "without": False}[filter]
+    allowed = _allowed_extensions(library)
+    rows = await repo.list_media_files(library_id=library_id, has_subtitle=has_subtitle, limit=limit, offset=offset)
+    total = await repo.count_media_files(library_id=library_id, has_subtitle=has_subtitle)
+    items: list[SubtitleInventoryItem] = []
+    for row in rows:
+        video = Path(row.path)
+        files = await asyncio.to_thread(_list_subtitle_files, video, allowed)
+        items.append(
+            SubtitleInventoryItem(
+                media_file_id=row.id or 0,
+                path=row.path,
+                number=row.number,
+                has_subtitle=row.has_external_subtitle,
+                extensions=sorted(allowed),
+                files=files,
+            )
+        )
+    return SubtitleInventoryResponse(items=items, total=total)
 
 
 @router.get("/files", response_model=SubtitleFilesResponse)

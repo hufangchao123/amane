@@ -387,6 +387,78 @@ class _GatedLocks:
         return self.lock
 
 
+class TestSubtitleInventory:
+    """按库盘点的接口: 「字幕管理」页用它一屏看到每个视频旁的字母文件."""
+
+    async def _seed(self, repo: Repository, root: Path) -> tuple[int, int]:
+        """两个库各一个视频: 前者有字幕, 后者没有."""
+        root.mkdir(parents=True, exist_ok=True)
+        with_sub = await repo.create_library(
+            name="有字幕库", path=str(root / "a"), subtitle_extensions=[".srt"], write_nfo=False
+        )
+        without_sub = await repo.create_library(
+            name="缺字幕库", path=str(root / "b"), subtitle_extensions=[".srt"], write_nfo=False
+        )
+        assert with_sub.id is not None and without_sub.id is not None
+        for library_id, name, subtitle in (
+            (with_sub.id, "A-1.mp4", "A-1.zh.srt"),
+            (without_sub.id, "B-2.mp4", None),
+        ):
+            folder = root / ("a" if library_id == with_sub.id else "b")
+            folder.mkdir(parents=True, exist_ok=True)
+            video = folder / name
+            video.write_bytes(b"x")
+            await repo.create_media_file(library_id=library_id, path=str(video), number=name.split(".")[0])
+            if subtitle is not None:
+                (folder / subtitle).write_text("1\n")
+        return with_sub.id, without_sub.id
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_lists_videos_with_their_subtitles(self, client: AsyncClient, repo: Repository, tmp_path: Path):
+        library_id, _ = await self._seed(repo, tmp_path / "inv")
+
+        response = await client.get("subtitles/inventory", params={"library_id": library_id})
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["total"] == 1
+        item = body["items"][0]
+        assert item["number"] == "A-1"
+        assert item["extensions"] == [".srt"]
+        assert [entry["name"] for entry in item["files"]] == ["A-1.zh.srt"]
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_filter_without_returns_the_video_missing_subtitles(
+        self, client: AsyncClient, repo: Repository, tmp_path: Path
+    ):
+        _, without_id = await self._seed(repo, tmp_path / "inv")
+
+        response = await client.get("subtitles/inventory", params={"library_id": without_id, "filter": "without"})
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["total"] == 1
+        assert body["items"][0]["files"] == []
+        # filter=with 时同一库应该查不到东西
+        empty = await client.get("subtitles/inventory", params={"library_id": without_id, "filter": "with"})
+        assert empty.json()["items"] == []
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_unknown_library_is_404(self, client: AsyncClient):
+        response = await client.get("subtitles/inventory", params={"library_id": 999})
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "媒体库不存在"
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_page_size_is_capped(self, client: AsyncClient, repo: Repository, tmp_path: Path):
+        library_id, _ = await self._seed(repo, tmp_path / "inv")
+
+        response = await client.get("subtitles/inventory", params={"library_id": library_id, "limit": 51})
+
+        assert response.status_code == 422
+
+
 class TestLockedReread:
     """等锁期间视频被搬走: 目标名必须按锁内重读到的路径算."""
 

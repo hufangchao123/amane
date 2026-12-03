@@ -93,3 +93,23 @@ class SubtitleGapsResponse(BaseModel):
     """缺口总数 (不受 ``limit`` 影响)."""
     counts: SubtitleGapCounts
     window_days: int
+
+
+class SubtitleInventoryItem(BaseModel):
+    """一个视频文件及其旁边的字幕: 供「字幕管理」页按库浏览."""
+
+    media_file_id: int
+    path: str
+    number: str | None
+    has_subtitle: bool
+    """索引里记录的外挂字幕标记 (写盘点时更新, 可能滞后于磁盘)."""
+    extensions: list[str]
+    """这个库认可的字幕扩展名, 前端据此决定能不能上传."""
+    files: list[SubtitleFileEntry]
+
+
+class SubtitleInventoryResponse(BaseModel):
+    """按库列出的字幕盘点: 分页, 一次最多 50 个视频."""
+
+    items: list[SubtitleInventoryItem]
+    total: int

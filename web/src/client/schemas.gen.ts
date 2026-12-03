@@ -9955,6 +9955,82 @@ export const SubtitleGenerationTestResponseSchema = {
     description: '转写端点的连通性探测结果: 只报能不能用, 不改任何配置.'
 } as const;
 
+export const SubtitleInventoryItemSchema = {
+    properties: {
+        media_file_id: {
+            type: 'integer',
+            title: 'Media File Id'
+        },
+        path: {
+            type: 'string',
+            title: 'Path'
+        },
+        number: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Number'
+        },
+        has_subtitle: {
+            type: 'boolean',
+            title: 'Has Subtitle'
+        },
+        extensions: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Extensions'
+        },
+        files: {
+            items: {
+                $ref: '#/components/schemas/SubtitleFileEntry'
+            },
+            type: 'array',
+            title: 'Files'
+        }
+    },
+    type: 'object',
+    required: [
+        'media_file_id',
+        'path',
+        'number',
+        'has_subtitle',
+        'extensions',
+        'files'
+    ],
+    title: 'SubtitleInventoryItem',
+    description: '一个视频文件及其旁边的字幕: 供「字幕管理」页按库浏览.'
+} as const;
+
+export const SubtitleInventoryResponseSchema = {
+    properties: {
+        items: {
+            items: {
+                $ref: '#/components/schemas/SubtitleInventoryItem'
+            },
+            type: 'array',
+            title: 'Items'
+        },
+        total: {
+            type: 'integer',
+            title: 'Total'
+        }
+    },
+    type: 'object',
+    required: [
+        'items',
+        'total'
+    ],
+    title: 'SubtitleInventoryResponse',
+    description: '按库列出的字幕盘点: 分页, 一次最多 50 个视频.'
+} as const;
+
 export const SubtitleStatusResponseSchema = {
     properties: {
         enabled: {
