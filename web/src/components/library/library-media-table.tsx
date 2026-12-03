@@ -21,7 +21,7 @@ import {
   IconMicrophone,
   IconRefresh,
   IconTrash,
-  IconUpload,
+  IconSubtitles,
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -565,7 +565,7 @@ export function LibraryMediaTable({
                         label={t("subtitles.action")}
                         onClick={() => setSubtitleTarget({ id: item.id, name: item.path })}
                       >
-                        <IconUpload size={16} />
+                        <IconSubtitles size={16} />
                       </HintedActionIcon>
                       <HintedActionIcon
                         variant="subtle"
@@ -618,7 +618,7 @@ export function LibraryMediaTable({
                         </Menu.Target>
                         <Menu.Dropdown>
                           <Menu.Item
-                            leftSection={<IconUpload size={14} />}
+                            leftSection={<IconSubtitles size={14} />}
                             onClick={() => setSubtitleTarget({ id: item.id, name: item.path })}
                           >
                             {t("subtitles.action")}
