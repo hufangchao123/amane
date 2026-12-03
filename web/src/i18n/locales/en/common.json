@@ -63,8 +63,7 @@
     "wash": "Wash",
     "backup": "Backup",
     "maintenance": "Maintenance",
-    "audit": "Audit",
-    "subtitleManage": "Subtitle manager"
+    "audit": "Audit"
   },
   "defaults": {
     "set": "Set as default",

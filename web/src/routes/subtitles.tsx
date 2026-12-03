@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { OpsPageShell } from "@/components/ops/page-shell";
-import { SubtitlesView } from "@/features/subtitles";
+import { SubtitlesHub } from "@/features/subtitles/subtitles-hub";
 
 export const Route = createFileRoute("/subtitles")({
   component: SubtitlesPage,
@@ -15,7 +15,7 @@ function SubtitlesPage() {
       hint={t("subtitles.hint")}
       settingsSection="subtitles"
     >
-      <SubtitlesView />
+      <SubtitlesHub />
     </OpsPageShell>
   );
 }

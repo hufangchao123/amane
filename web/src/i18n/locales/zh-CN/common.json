@@ -59,12 +59,11 @@
       "ops": "运行",
       "mediaOps": "媒体运维"
     },
-    "subtitles": "字幕补全",
+    "subtitles": "字幕",
     "wash": "洗版",
     "backup": "备份",
     "maintenance": "库维护",
-    "audit": "审计",
-    "subtitleManage": "字幕管理"
+    "audit": "审计"
   },
   "defaults": {
     "set": "设为默认",

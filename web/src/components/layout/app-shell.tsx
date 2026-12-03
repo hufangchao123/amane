@@ -113,7 +113,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/wash", labelKey: "nav.wash", icon: IconArrowsExchange },
       { to: "/subtitles", labelKey: "nav.subtitles", icon: IconSubtitles },
-      { to: "/subtitles/manage", labelKey: "nav.subtitleManage", icon: IconFileText },
       { to: "/maintenance", labelKey: "nav.maintenance", icon: IconTool },
     ],
   },

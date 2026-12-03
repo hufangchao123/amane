@@ -1,7 +1,11 @@
 {
   "subtitles": {
     "title": "Subtitles",
-    "hint": "Fetches subtitles by title number; placement reuses the organize pipeline.",
+    "hint": "Fetch subtitles from sites, transcribe them locally, and manage the files per library.",
+    "tabs": {
+      "fetch": "Fetch & generate",
+      "manage": "Manage files"
+    },
     "statusLabel": "Source status",
     "enabled": "Enabled",
     "disabled": "Disabled",
