@@ -11977,6 +11977,42 @@ export type ListSubtitleFilesResponses = {
 
 export type ListSubtitleFilesResponse = ListSubtitleFilesResponses[keyof ListSubtitleFilesResponses];
 
+export type DownloadSubtitleData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Media File Id
+         *
+         * 媒体文件的 id
+         */
+        media_file_id: number;
+        /**
+         * Path
+         *
+         * 要下载的字幕文件路径, 必须在视频同目录且扩展名在库里
+         */
+        path: string;
+    };
+    url: '/api/subtitles/download';
+};
+
+export type DownloadSubtitleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DownloadSubtitleError = DownloadSubtitleErrors[keyof DownloadSubtitleErrors];
+
+export type DownloadSubtitleResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
 export type DeleteSubtitleFileData = {
     body: BodyDeleteSubtitleFile;
     path?: never;

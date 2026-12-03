@@ -6940,6 +6940,55 @@
         }
       }
     },
+    "/api/subtitles/download": {
+      "get": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Download Subtitle",
+        "description": "下载视频旁边的一份字幕.\n\n只读, 因此不取库锁: 与整理/洗版抢锁没有必要, 打开的文件句柄由系统保住, 视频被搬走也不影响这次读取.\n路径限制与删除一致 (同目录 + 库配置的扩展名), 并额外解析符号链接, 防止经目录里的软链读到库外文件.",
+        "operationId": "download_subtitle",
+        "parameters": [
+          {
+            "name": "media_file_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "媒体文件的 id",
+              "title": "Media File Id"
+            },
+            "description": "媒体文件的 id"
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "要下载的字幕文件路径, 必须在视频同目录且扩展名在库里",
+              "title": "Path"
+            },
+            "description": "要下载的字幕文件路径, 必须在视频同目录且扩展名在库里"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/subtitles/delete": {
       "post": {
         "tags": [

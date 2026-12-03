@@ -244,6 +244,71 @@ class TestSubtitleFiles:
         assert refreshed is not None and refreshed.has_external_subtitle is False
 
     @pytest.mark.asyncio(loop_scope="function")
+    async def test_download_returns_the_file_bytes(self, client: AsyncClient, repo: Repository, tmp_path: Path):
+        media = await self._seed(repo, tmp_path / "lib")
+        target = tmp_path / "lib" / "AD-1.zh.srt"
+
+        response = await client.get("subtitles/download", params={"media_file_id": media.id, "path": str(target)})
+
+        assert response.status_code == 200
+        assert response.text == "1\n"
+        assert response.headers["content-type"].startswith("text/plain")
+        # 中文名要走 RFC 5987 编码, 否则部分浏览器保存成乱码
+        assert "filename" in response.headers["content-disposition"]
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_download_refuses_paths_outside_the_video_dir(
+        self, client: AsyncClient, repo: Repository, tmp_path: Path
+    ):
+        media = await self._seed(repo, tmp_path / "lib")
+        stray = tmp_path / "elsewhere.srt"
+        stray.write_text("1\n")
+
+        response = await client.get("subtitles/download", params={"media_file_id": media.id, "path": str(stray)})
+
+        assert response.status_code == 422
+        assert "同目录" in response.json()["detail"]
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_download_refuses_following_a_symlink_out_of_the_dir(
+        self, client: AsyncClient, repo: Repository, tmp_path: Path
+    ):
+        """父目录比对能过 (软链就在库里), 但解析后指向库外 —— 读出来就是越界."""
+        media = await self._seed(repo, tmp_path / "lib")
+        secret = tmp_path / "outside"
+        secret.mkdir()
+        target = secret / "real.srt"
+        target.write_text("keep me\n")
+        link = tmp_path / "lib" / "AD-1.en.srt"
+        link.symlink_to(target)
+
+        response = await client.get("subtitles/download", params={"media_file_id": media.id, "path": str(link)})
+
+        assert response.status_code == 422
+        assert "真实位置" in response.json()["detail"]
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_download_refuses_non_subtitle_suffix(self, client: AsyncClient, repo: Repository, tmp_path: Path):
+        media = await self._seed(repo, tmp_path / "lib")
+        poster = tmp_path / "lib" / "poster.jpg"
+
+        response = await client.get("subtitles/download", params={"media_file_id": media.id, "path": str(poster)})
+
+        assert response.status_code == 422
+        assert "不是字幕文件" in response.json()["detail"]
+
+    @pytest.mark.asyncio(loop_scope="function")
+    async def test_download_missing_file_is_404(self, client: AsyncClient, repo: Repository, tmp_path: Path):
+        media = await self._seed(repo, tmp_path / "lib")
+
+        response = await client.get(
+            "subtitles/download",
+            params={"media_file_id": media.id, "path": str(tmp_path / "lib" / "AD-1.gone.srt")},
+        )
+
+        assert response.status_code == 404
+
+    @pytest.mark.asyncio(loop_scope="function")
     async def test_delete_refuses_paths_outside_the_video_dir(
         self, client: AsyncClient, repo: Repository, tmp_path: Path
     ):

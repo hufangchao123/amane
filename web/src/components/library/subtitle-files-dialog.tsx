@@ -15,7 +15,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAlertTriangle, IconTrash, IconUpload } from "@tabler/icons-react";
+import { IconAlertTriangle, IconDownload, IconTrash, IconUpload } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -175,6 +175,34 @@ export function SubtitleFilesDialog({
     }
   }
 
+  async function handleDownload(entry: SubtitleFileEntry) {
+    if (mediaFileId === null) return;
+    try {
+      const params = new URLSearchParams({ media_file_id: String(mediaFileId), path: entry.path });
+      const resp = await apiFetch(`/api/subtitles/download?${params.toString()}`);
+      if (!resp.ok) {
+        notifications.show({
+          message: await readError(resp, t("subtitles.downloadFailed")),
+          color: "red",
+        });
+        return;
+      }
+      // 鉴权走 HttpOnly cookie, 所以不能用 <a href> 直接指后端; 取回来再交给浏览器保存.
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = entry.name;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      notifications.show({
+        message: extractErrorMessage(err, t("subtitles.downloadFailed")),
+        color: "red",
+      });
+    }
+  }
+
   async function handleDelete(entry: SubtitleFileEntry) {
     if (mediaFileId === null) return;
     const ok = await confirm({
@@ -250,7 +278,7 @@ export function SubtitleFilesDialog({
                   <Table.Th w={90}>{t("subtitles.columns.language")}</Table.Th>
                   <Table.Th w={110}>{t("subtitles.columns.size")}</Table.Th>
                   <Table.Th w={140}>{t("subtitles.columns.modified")}</Table.Th>
-                  <Table.Th w={48} />
+                  <Table.Th w={80} />
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -273,18 +301,31 @@ export function SubtitleFilesDialog({
                       </Text>
                     </Table.Td>
                     <Table.Td>
-                      <Tooltip label={t("subtitles.deleteAction")}>
-                        <ActionIcon
-                          variant="subtle"
-                          color="red"
-                          size="sm"
-                          disabled={busy}
-                          aria-label={t("subtitles.deleteAction")}
-                          onClick={() => void handleDelete(entry)}
-                        >
-                          <IconTrash size={16} />
-                        </ActionIcon>
-                      </Tooltip>
+                      <Group gap={4} justify="flex-end" wrap="nowrap">
+                        <Tooltip label={t("subtitles.downloadAction")}>
+                          <ActionIcon
+                            variant="subtle"
+                            size="sm"
+                            disabled={busy}
+                            aria-label={t("subtitles.downloadAction")}
+                            onClick={() => void handleDownload(entry)}
+                          >
+                            <IconDownload size={16} />
+                          </ActionIcon>
+                        </Tooltip>
+                        <Tooltip label={t("subtitles.deleteAction")}>
+                          <ActionIcon
+                            variant="subtle"
+                            color="red"
+                            size="sm"
+                            disabled={busy}
+                            aria-label={t("subtitles.deleteAction")}
+                            onClick={() => void handleDelete(entry)}
+                          >
+                            <IconTrash size={16} />
+                          </ActionIcon>
+                        </Tooltip>
+                      </Group>
                     </Table.Td>
                   </Table.Tr>
                 ))}

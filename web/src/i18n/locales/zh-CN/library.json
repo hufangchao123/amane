@@ -310,7 +310,9 @@
       "zh": "简体中文",
       "zhTw": "繁体中文",
       "en": "英文"
-    }
+    },
+    "downloadAction": "下载",
+    "downloadFailed": "下载失败"
   },
   "embyRefresh": {
     "tooltip": "刷新 Emby 媒体库"

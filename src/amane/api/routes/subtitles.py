@@ -12,6 +12,7 @@ from typing import Annotated
 import httpx2
 import structlog
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 
 from ...handlers._common import media_refresh_followups, refresh_external_subtitle
 from ...subtitles import SubtitleFetcher
@@ -37,12 +38,47 @@ router = APIRouter(prefix="/subtitles", tags=["subtitles"])
 
 _MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
+# 字幕都是文本: 明确给 charset, 浏览器与文本编辑器才不会按 latin-1 解释中文.
+_SUBTITLE_MEDIA_TYPES = {
+    ".srt": "text/plain; charset=utf-8",
+    ".vtt": "text/vtt; charset=utf-8",
+    ".ass": "text/plain; charset=utf-8",
+    ".ssa": "text/plain; charset=utf-8",
+    ".sub": "text/plain; charset=utf-8",
+}
+
 
 async def _require_same_dir(target: Path, video: Path) -> None:
     """字幕只能与视频同目录: 允许别处的路径会让删除越过库的边界."""
     same_dir = await asyncio.to_thread(lambda: target.parent.resolve() == video.parent.resolve())
     if not same_dir:
         raise HTTPException(status_code=422, detail="只能删除与该视频同目录的字幕")
+
+
+async def _require_readable(target: Path, video: Path) -> None:
+    """下载前确认这是该视频同目录下的真实文件.
+
+    与删除不同, 下载还要挡住「目录里有一个指向别处的符号链接」: 父目录比对能过, 但读出来的
+    是库外的文件. 因此这里比的是**解析之后**的父目录.
+    """
+
+    def _check() -> str | None:
+        try:
+            if not target.is_file():
+                return "missing"
+            if target.resolve().parent != video.parent.resolve():
+                return "outside"
+        except OSError:
+            return "unreadable"
+        return None
+
+    problem = await asyncio.to_thread(_check)
+    if problem == "missing":
+        raise HTTPException(status_code=404, detail="字幕文件已不存在")
+    if problem == "outside":
+        raise HTTPException(status_code=422, detail="字幕文件的真实位置不在该视频所在目录")
+    if problem == "unreadable":
+        raise HTTPException(status_code=422, detail="字幕文件读不到")
 
 
 async def _write_atomic(target: Path, payload: bytes) -> None:
@@ -171,6 +207,33 @@ async def list_subtitle_files(
         video_path=str(video),
         extensions=sorted(allowed),
         files=files,
+    )
+
+
+@router.get("/download", response_class=FileResponse)
+async def download_subtitle(
+    repo: RepoDep,
+    media_file_id: Annotated[int, Query(description="媒体文件的 id")],
+    path: Annotated[str, Query(description="要下载的字幕文件路径, 必须在视频同目录且扩展名在库里")],
+) -> FileResponse:
+    """下载视频旁边的一份字幕.
+
+    只读, 因此不取库锁: 与整理/洗版抢锁没有必要, 打开的文件句柄由系统保住, 视频被搬走也不影响这次读取.
+    路径限制与删除一致 (同目录 + 库配置的扩展名), 并额外解析符号链接, 防止经目录里的软链读到库外文件.
+    """
+    media, library = await _media_and_library(repo, media_file_id)
+    target = Path(path)
+    suffix = target.suffix.lower()
+    if suffix not in _allowed_extensions(library):
+        raise HTTPException(status_code=422, detail=f"不是字幕文件: {target.name}")
+    # 先按字面判同目录 (措辞与删除一致), 再解析符号链接兜第二层: 目录里的软链能过前一道, 却读到库外.
+    await _require_same_dir(target, Path(media.path))
+    await _require_readable(target, Path(media.path))
+    logger.info("subtitle downloaded", media_id=media_file_id, path=str(target))
+    return FileResponse(
+        target,
+        filename=target.name,
+        media_type=_SUBTITLE_MEDIA_TYPES.get(suffix, "application/octet-stream"),
     )
 
 

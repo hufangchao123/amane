@@ -322,7 +322,9 @@
       "zh": "Simplified Chinese",
       "zhTw": "Traditional Chinese",
       "en": "English"
-    }
+    },
+    "downloadAction": "Download",
+    "downloadFailed": "Download failed"
   },
   "embyRefresh": {
     "tooltip": "Refresh the Emby library"
