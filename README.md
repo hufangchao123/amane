@@ -161,6 +161,18 @@ AMANE_TAG=0.32.0-enhance.1 docker compose -f deploy/docker-compose.yml up -d   #
 
 镜像名以 `amane-enhance` 开头、标签是 `<上游版本>-enhance.<序号>`，和上游的 `ghcr.io/sqzw-x/amane` 一眼能分开；应用内版本号对应 `<上游版本>+enhance.<序号>`（例如 `0.32.0+enhance.1`），页脚与 `/api/health` 都能看到。
 
+拿镜像有两条路：
+
+```bash
+# 推荐：直接从 GitHub 容器仓库拉（公开，无需登录）
+docker pull ghcr.io/hufangchao123/amane-enhance:0.32.0-enhance.1
+
+# 或者：离线发布包（380 MB，Release 页面下载）
+gunzip -c amane-enhance-0.32.0-enhance.1.tar.gz | docker load
+```
+
+> 别写 `docker pull amane` —— 不带仓库地址会去 Docker Hub 找 `library/amane`，我们的镜像不在那里，只会得到 `context deadline exceeded`。
+
 完整步骤见 **[`docs/部署指南.md`](docs/部署指南.md)**（含逐条验证清单与故障排查）；compose 样例见 [`deploy/docker-compose.yml`](deploy/docker-compose.yml)，**容器名固定为 `amane`**：
 
 ```yaml
@@ -192,7 +204,7 @@ services:
 
 | 文件 | 内容 |
 |---|---|
-| [`docs/部署指南.md`](docs/部署指南.md) | 从发布包到跑起来的最短路径：取镜像、compose、首次配置、**验证清单**、升级回滚、备份恢复、故障排查（含实测记录） |
+| [`docs/部署指南.md`](docs/部署指南.md) | 从拉镜像（GHCR 或发布包）到跑起来的最短路径：compose、首次配置、**验证清单**、升级回滚、备份恢复、故障排查（含实测记录） |
 | [`docs/功能与运维手册.md`](docs/功能与运维手册.md) | 操作口径的完整手册（25 节）：部署形态、数据模型、入库链路、任务体系、刮削与整理、洗版、字幕、NFO、头像、刷库、通知、留痕、助理、定时任务、配置总表、维护任务、备份恢复、版本升级、安全、已知边界、故障速查、插件 |
 | [`docs/插件开发指南.md`](docs/插件开发指南.md) | 第三方元数据源与播放源插件的目录约定、最小示例、契约、生命周期 |
 | [`docs/插件与内置功能边界.md`](docs/插件与内置功能边界.md) | 一项能力该做成插件还是内置的判据（一句话标准 + 五问决策树） |

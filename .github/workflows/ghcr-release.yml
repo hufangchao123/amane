@@ -1,0 +1,64 @@
+name: 发布镜像到 GHCR
+
+# 发布（Release published）时把该版本的镜像包推到 GitHub 容器仓库，
+# 这样用户可以直接 docker pull ghcr.io/<owner>/amane-enhance:<版本>，
+# 不必下载 380 MB 的 tar.gz。也可以手动指定 tag 重跑。
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "已有的 Release 标签，例如 v0.32.0-enhance.1"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - name: 解析版本
+        id: ver
+        run: |
+          TAG="${{ github.event.release.tag_name || inputs.tag }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: 下载该版本的镜像包
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "${{ steps.ver.outputs.tag }}" \
+            --repo "${{ github.repository }}" \
+            --pattern 'amane-enhance-*.tar.gz' --dir .
+
+      - name: 导入并重打标签
+        run: |
+          set -euo pipefail
+          PKG=$(ls amane-enhance-*.tar.gz | head -1)
+          gunzip -c "$PKG" | docker load
+          VERSION="${{ steps.ver.outputs.version }}"
+          SRC="amane-enhance:$VERSION"
+          docker image inspect "$SRC" >/dev/null
+          docker tag "$SRC" "$IMAGE:$VERSION"
+          docker tag "$SRC" "$IMAGE:latest"
+          docker images | grep amane-enhance
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 推送
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.ver.outputs.version }}"
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"
