@@ -1,0 +1,52 @@
+# 可选的转写后端：faster-whisper-server（OpenAI 兼容 /v1/audio/transcriptions）
+#
+# amane 只在「站点都没有这份字幕」时才用它，所以它是**可选服务**，没有它 amane 也能正常跑
+# （字幕页会显示「本地转写未启用」）。要启用时：
+#   1) docker compose -f whisper-compose.yml up -d
+#   2) 打开 amane → 设置 → 字幕 → 本地转写：
+#        服务地址  http://172.17.0.1:18000/v1
+#        模型名    留空 = 用本文件里的 WHISPER__MODEL
+#        语言      留空 = 自动识别；已知是日语可填 ja，能少走一段语言检测
+#   3) 点「测试端点」，应返回 {"ok": true, "latency_ms": ...}
+#
+# 为什么要发布到 172.17.0.1（docker0 网关）而不是 127.0.0.1：
+#   amane 的 compose 里写了 network_mode: bridge，它只能通过 docker0 网关访问宿主上的端口。
+#   绑 127.0.0.1 的话容器侧连不上；绑 0.0.0.0 又会把无鉴权的转写端点暴露到局域网。
+
+services:
+  whisper:
+    image: fedirz/faster-whisper-server:latest-cpu
+    container_name: whisper
+    restart: unless-stopped
+    environment:
+      # 模型越大越准也越慢：tiny/base/small/medium/large-v3
+      WHISPER__MODEL: Systran/faster-whisper-medium
+      WHISPER__INFERENCE_DEVICE: cpu
+      WHISPER__COMPUTE_TYPE: int8
+      # 国内拉模型慢，走镜像站；能直连 huggingface.co 就删掉这行
+      HF_ENDPOINT: https://hf-mirror.com
+      UVICORN_HOST: 0.0.0.0
+      UVICORN_PORT: "8000"
+    volumes:
+      # 模型缓存（medium 约 1.5 GB），删了会重新下载
+      - ./models:/root/.cache/huggingface
+    ports:
+      # 只绑 docker0 网关：amane 容器可达，局域网其它机器不可达（本服务没有鉴权）
+      - "172.17.0.1:18000:8000"
+    healthcheck:
+      # 镜像里只有 python3，没有 curl/wget
+      test:
+        - CMD-SHELL
+        - >-
+          python3 -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # 首次启动要下模型，给足 2 分钟
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"

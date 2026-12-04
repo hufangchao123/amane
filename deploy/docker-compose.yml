@@ -5,8 +5,9 @@
 #   2. 按自己的路径改 data 与 media 的挂载
 #   3. docker compose up -d --force-recreate
 #
-# 三条容易踩的约束：
+# 四条容易踩的约束：
 #   - container_name 固定为 amane：宿主上的运维脚本、备份 cron、其他面板都按这个名字找容器
+#   - 转写服务是独立容器，见 whisper-compose.yml（可选）
 #   - network_mode: bridge 必须写：默认会新建 <项目名>_default 网络，那样连不上同网段的转写服务
 #   - user 与宿主媒体目录的属主对齐，否则整理出来的文件属主是 root
 services:

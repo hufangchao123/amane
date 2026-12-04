@@ -184,6 +184,7 @@ services:
 
 - **镜像构建**：以上游官方镜像为基（`FROM ghcr.io/sqzw-x/amane:<版本>`，依赖齐全、层数少）→ 删掉 `site-packages/amane` 与 `web/dist` → 放入本仓库的 `src/amane` 与构建好的 `web/dist` → 重建 `RECORD` → 以非 root 用户运行。别再层层叠加旧的自建镜像：层数会累积，超过 120 层后 `docker load` 会报 `max depth exceeded`。
 - 上游镜像不含 `ffmpeg`（本地转写要抽音轨），构建时 `apt-get install -y --no-install-recommends ffmpeg` 即可。
+- **转写（可选）**：站点都没有字幕时才需要，Whisper 服务单独部署，仓库给了 [`deploy/whisper-compose.yml`](deploy/whisper-compose.yml)；起好后在「设置 → 字幕 → 本地转写」填 `http://172.17.0.1:18000/v1`。步骤与坑见部署指南 §3.1。
 - 升级只需改 `image:` 再 `docker compose up -d --force-recreate`；数据在 `/data`（SQLite + 配置 + 日志 + 资源），媒体在 `/media`。
 - 启动时自动跑数据库迁移，迁移前自动备份。生成的 token 在 `/data/token`（`0600`），启动日志只打印指纹不打印明文。
 
