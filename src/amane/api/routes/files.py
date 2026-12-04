@@ -114,7 +114,15 @@ def _list_files_sync(path: str, base: str | None, show_hidden: bool, safe_dirs: 
                 pass
             items.append(item)
     except PermissionError:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="没有读取该目录的权限")
+        # 最常见的部署问题: 宿主目录没给容器用户读权限 (镜像以 uid 1000 运行).
+        uid = os.getuid() if hasattr(os, "getuid") else "?"
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"没有读取该目录的权限: {target_path} (进程 uid={uid})。"
+                "宿主上该目录需对容器用户可读: chown -R 1000:1000 <目录> 或 chmod -R a+rX <目录>"
+            ),
+        )
     except OSError as exc:
         # 网络盘挂载失效 (macOS errno 6 "Device not configured") 等抛 OSError
         raise HTTPException(

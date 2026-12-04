@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,6 +51,35 @@ def _token_log_fields(token: str) -> dict[str, object]:
     """
     digest = hashlib.sha256(token.encode("utf-8")).hexdigest()[:8]
     return {"token_enabled": True, "token_length": len(token), "token_fingerprint": digest}
+
+
+def _report_dir_access(dirs: list[Path]) -> None:
+    """启动时检查目录能否被当前进程读写, 把最常见的部署问题提前说清楚.
+
+    镜像以 uid 1000 运行; 宿主目录若没给该用户读权限, 文件浏览与整理都会失败,
+    现象只是界面上一句「没有读取该目录的权限」, 用户很难反推是宿主权限.
+    """
+    uid = os.getuid() if hasattr(os, "getuid") else "?"
+    for directory in dirs:
+        try:
+            with os.scandir(directory):
+                pass
+        except OSError as exc:
+            logger.warning(
+                "directory unreadable",
+                path=str(directory),
+                uid=uid,
+                error=exc.strerror or str(exc),
+                hint="宿主上执行 chown -R 1000:1000 <目录> 或 chmod -R a+rX <目录>",
+            )
+            continue
+        if not os.access(directory, os.W_OK):
+            logger.warning(
+                "directory not writable",
+                path=str(directory),
+                uid=uid,
+                hint="整理/洗版需要写权限: chown -R 1000:1000 <目录>",
+            )
 
 
 def build_safe_dirs(cold: ColdSettings, repo_watch_paths: list[str]) -> list[Path] | None:
@@ -184,6 +214,7 @@ async def start_app(config: ConfigManager | None = None) -> AppSession:
         logger.info("safe dirs unrestricted", sentinel=SAFE_DIRS_ALLOW_ALL)
     else:
         logger.info("safe dirs for file browser", dirs=[str(d) for d in safe_dirs])
+        _report_dir_access(safe_dirs)
     api_token = resolve_api_token(cold.token, cold.data_dir)
     # 校验关闭时资源端点免鉴权, 图片 token 无意义.
     image_token = resolve_image_token(cold.image_token, cold.data_dir) if api_token is not None else None

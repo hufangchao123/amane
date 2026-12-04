@@ -400,6 +400,11 @@ def _matched(video: FileInfo, video_stem: str, video_cd: int | None, sub: _Subti
         matched = video.number.casefold() == sub.number.casefold()
     elif video.number is None and sub.number is None:
         matched = bool(video_stem) and video_stem == sub.stem
+        if matched and sub.cd is None:
+            # 主名完全一致且字幕没有分集标记时不再要求分集: ``_detect_cd`` 会把文件名尾部的
+            # ``-2`` 当成 CD2, 那只是主名的一部分 (如 ``AD-2.mp4`` + ``AD-2.zh.srt``),
+            # 拿它否定同一主名的字幕会让这类文件永远「没有字幕」.
+            return True
     else:
         return False
     if not matched:

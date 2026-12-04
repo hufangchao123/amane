@@ -116,6 +116,21 @@ class TestListFiles:
         assert "Device not configured" in detail
 
     @pytest.mark.asyncio(loop_scope="function")
+    async def test_list_permission_denied_reports_path_and_uid(self, client: AsyncClient, safe_path, monkeypatch):
+        """宿主没给容器用户读权限是最常见的部署问题, 报错里要带路径与 uid 才排得动."""
+
+        def fake_scandir(path):
+            raise PermissionError(13, "Permission denied")
+
+        monkeypatch.setattr("amane.api.routes.files.os.scandir", fake_scandir)
+        resp = await client.get("files", params={"path": str(safe_path)})
+        assert resp.status_code == 403
+        detail = resp.json()["detail"]
+        assert str(safe_path) in detail
+        assert "uid=" in detail
+        assert "chown -R 1000:1000" in detail
+
+    @pytest.mark.asyncio(loop_scope="function")
     async def test_list_scandir_does_not_block_event_loop(self, client: AsyncClient, safe_path, monkeypatch):
         """scandir 在线程池: FUSE 上的慢目录不能阻塞同循环上的其它 coroutine."""
         real_scandir = os.scandir

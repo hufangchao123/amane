@@ -1045,6 +1045,7 @@ class NotifyConfig(BaseModel):
             raise ValueError("通知地址的端口须在 1-65535")
         return value
 
+
 class FeatureTagsConfig(BaseModel):
     """功能标签: 某项功能按名称占用的用户标签, 键是功能标识, 值是标签名.
 

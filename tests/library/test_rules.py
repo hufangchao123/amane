@@ -247,6 +247,7 @@ def test_delete_roots_drops_ok_dir_containing_library(tmp_path: Path) -> None:
     assert delete_roots(path=str(lib), ok_dir=str(tmp_path / "media")) == [lib]
     assert delete_roots(path=str(lib)) == [lib]
 
+
 SUBTITLE_ASSOCIATION_CASES = [
     ("MIDV-123.mp4", "MIDV-123.chs.srt", True),
     ("MIDV-123.mp4", "MIDV-123.zh-CN.srt", True),
@@ -269,6 +270,9 @@ SUBTITLE_ASSOCIATION_CASES = [
     ("CD2/MIDV-123.mp4", "MIDV-123-CD2.srt", True),
     ("CD2/MIDV-123.mp4", "MIDV-123.srt", False),
     ("CD1/MIDV-123.mp4", "MIDV-123.srt", True),
+    # 尾部 "-N" 会被 _detect_cd 当成分集, 那是主名的一部分: 同名主名的字幕仍是关联字幕.
+    ("AD-2.mp4", "AD-2.zh.srt", True),
+    ("movie-2.mkv", "movie-2.chs.srt", True),
 ]
 
 

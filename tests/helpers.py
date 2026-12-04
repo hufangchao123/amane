@@ -284,6 +284,7 @@ class LogRecorder:
         """exception 级记录, 调用形状与 structlog 一致."""
         self.records.append(("exception", event, fields))
 
+
 def write_text(path: Path, text: str) -> None:
     """按 utf-8 写文本文件.
 

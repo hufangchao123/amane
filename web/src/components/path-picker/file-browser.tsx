@@ -16,6 +16,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FileItem } from "@/client/types.gen";
 import { useFileList } from "@/hooks/use-files";
+import { extractErrorMessage } from "@/lib/api-error";
 import { canonicalAncestor, splitCanonicalPath } from "@/lib/canonical-path";
 
 interface FileBrowserProps {
@@ -268,9 +269,7 @@ export function FileBrowser({
           <Group justify="center" align="center" p="md" style={{ position: "absolute", inset: 0 }}>
             <Alert color="red" variant="light">
               <Group gap="sm" wrap="nowrap">
-                <Text size="sm">
-                  {error instanceof Error ? error.message : JSON.stringify(error)}
-                </Text>
+                <Text size="sm">{extractErrorMessage(error, t("common:status.error"))}</Text>
                 <Button variant="subtle" size="compact-xs" onClick={() => refetch()}>
                   {t("common:actions.retry")}
                 </Button>
