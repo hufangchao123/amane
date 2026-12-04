@@ -13,7 +13,7 @@
 services:
   amane:
     # 写全路径：裸名 amane-enhance 会被当成 Docker Hub 的 library/amane-enhance，必然超时
-    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-0.32.0-enhance.1}
+    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-0.32.0-enhance.2}
     container_name: amane
     user: "${UID:-1000}:${GID:-1000}"
     network_mode: bridge

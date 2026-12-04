@@ -133,9 +133,9 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 
 | 地方 | 形式 | 例子 |
 |---|---|---|
-| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.32.0-enhance.1` |
-| Release 标签 | `v<同上>` | `v0.32.0-enhance.1` |
-| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.32.0-enhance.1.tar.gz` |
+| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.32.0-enhance.2` |
+| Release 标签 | `v<同上>` | `v0.32.0-enhance.2` |
+| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.32.0-enhance.2.tar.gz` |
 | 页面「版本」/ `/api/health` | `<上游版本>+enhance.<序号>` | `0.32.0+enhance.1` |
 
 - 序号是「同一上游版本内的第 n 次发版」，上游升版后重置为 `.1`。
@@ -145,12 +145,12 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 ## 下载
 
 每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
-[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.32.0-enhance.1.tar.gz`）。
+[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.32.0-enhance.2.tar.gz`）。
 
 ```bash
-curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.32.0-enhance.1/amane-enhance-0.32.0-enhance.1.tar.gz
-gunzip -c amane-enhance-0.32.0-enhance.1.tar.gz | docker load     # → amane-enhance:0.32.0-enhance.1（1.52 GB）
-AMANE_TAG=0.32.0-enhance.1 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
+curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.32.0-enhance.2/amane-enhance-0.32.0-enhance.2.tar.gz
+gunzip -c amane-enhance-0.32.0-enhance.2.tar.gz | docker load     # → amane-enhance:0.32.0-enhance.2（1.52 GB）
+AMANE_TAG=0.32.0-enhance.2 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
 ```
 
 实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
@@ -165,10 +165,10 @@ AMANE_TAG=0.32.0-enhance.1 docker compose -f deploy/docker-compose.yml up -d   #
 
 ```bash
 # 推荐：直接从 GitHub 容器仓库拉（公开，无需登录）
-docker pull ghcr.io/hufangchao123/amane-enhance:0.32.0-enhance.1
+docker pull ghcr.io/hufangchao123/amane-enhance:0.32.0-enhance.2
 
 # 或者：离线发布包（380 MB，Release 页面下载）
-gunzip -c amane-enhance-0.32.0-enhance.1.tar.gz | docker load
+gunzip -c amane-enhance-0.32.0-enhance.2.tar.gz | docker load
 ```
 
 > 别写 `docker pull amane` —— 不带仓库地址会去 Docker Hub 找 `library/amane`，我们的镜像不在那里，只会得到 `context deadline exceeded`。
@@ -178,7 +178,7 @@ gunzip -c amane-enhance-0.32.0-enhance.1.tar.gz | docker load
 ```yaml
 services:
   amane:
-    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-0.32.0-enhance.1}   # 必须带仓库地址，裸名会去 Docker Hub
+    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-0.32.0-enhance.2}   # 必须带仓库地址，裸名会去 Docker Hub
     container_name: amane
     user: "1000:1000"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
