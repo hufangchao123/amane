@@ -178,7 +178,7 @@ gunzip -c amane-enhance-0.32.0-enhance.1.tar.gz | docker load
 ```yaml
 services:
   amane:
-    image: amane-enhance:0.32.0-enhance.1   # 或写成 ${AMANE_TAG} 用环境变量覆盖
+    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-0.32.0-enhance.1}   # 必须带仓库地址，裸名会去 Docker Hub
     container_name: amane
     user: "1000:1000"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
