@@ -97,7 +97,7 @@
   "organizeLocked": "Auto organize is off: move mode, NFO and resource copying below only apply when you organize manually",
   "scrapeTransfer": {
     "label": "Transfer after scrape",
-    "hint": "All three directories are optional. When empty, files move between the path above and the input directory: without an input dir they simply sit in the library folder; with one, files come from it and go back to the library folder or the success dir.",
+    "hint": "None of the three directories is required. Without an input directory, files are processed right inside the library folder; with one, files are taken from it and put back into the library folder. The success and failure directories only decide where processed files end up; leave them empty and files stay in the library folder.",
     "inputDir": {
       "label": "Input directory (optional)",
       "hint": "Files to be processed land here; it must be outside the library folder (the path above), since scanning and watching cover it. Empty means the library folder itself is the inbox.",
