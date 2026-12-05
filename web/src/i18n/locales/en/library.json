@@ -97,7 +97,7 @@
   "organizeLocked": "Auto organize is off: move mode, NFO and resource copying below only apply when you organize manually",
   "scrapeTransfer": {
     "label": "Transfer after scrape",
-    "hint": "All three directories are optional: with only success and failure dirs the library root is the inbox; add an input dir and the root becomes the finished library.",
+    "hint": "All three directories are optional. When empty, files move between the path above and the input directory: without an input dir the library root is the inbox; with one, files come from it and leave to the root or the success dir.",
     "inputDir": {
       "label": "Input directory (optional)",
       "hint": "Files to be processed land here; must be outside the library root, since scanning and watching cover it. Empty means the library root is the inbox.",
@@ -105,12 +105,12 @@
     },
     "okDir": {
       "label": "Success directory (optional)",
-      "hint": "Files that scrape successfully move here; empty means they stay in place (which is the library root when an input directory is set).",
+      "hint": "Files that scrape successfully move here; empty means they go to the library path above (without an input directory they are already inside the library, so nothing moves).",
       "placeholder": "/media/scraped"
     },
     "failDir": {
       "label": "Failure directory (optional)",
-      "hint": "Files that fail to scrape move here; empty means they stay where they are, ready for a retry.",
+      "hint": "Files that fail to scrape move here; empty means they stay where they are (input dir or library root) so a retry is easy.",
       "placeholder": "/media/scrape-failed"
     }
   },
