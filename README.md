@@ -10,7 +10,7 @@
 [![Base](https://img.shields.io/badge/基线-v0.32.0-lightgrey)](https://github.com/sqzw-x/amane/releases)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-[功能说明](#我们新增了什么) · [与上游的关系](#与上游的关系) · [部署形态](#部署形态)
+[**快速开始（compose）**](docs/部署指南.md#快速开始compose五分钟) · [功能说明](#我们新增了什么) · [与上游的关系](#与上游的关系) · [部署形态](#部署形态)
 
 </div>
 
@@ -190,9 +190,9 @@ services:
     environment:
       AMANE_DATA_DIR: /data
       AMANE_LOG_DIR: /data/logs
-      # 每加一个 volumes 映射, 都要把对应容器内路径加到这一行(英文逗号分隔), 否则浏览里看不到
-      # 例: 加了 /volume3/Media:/media3 -> AMANE_SAFE_DIRS: /media,/media3
-      # 也可以填 ALLOW_ALL 完全放开(不推荐: 能浏览 /data 等敏感目录)
+      # 媒体目录白名单: 写容器内路径, 多个用英文逗号. 每加一个 volumes 映射就要补一个
+      #   AMANE_SAFE_DIRS: ALLOW_ALL      # 放行所有(不限制, 最省事)
+      #   AMANE_SAFE_DIRS: /media         # 放行 media
       AMANE_SAFE_DIRS: /media
       TZ: Asia/Shanghai
 ```

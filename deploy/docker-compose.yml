@@ -33,6 +33,9 @@ services:
       # 每加一个 volumes 映射, 就要把对应的容器内路径补进来, 否则浏览里会报"不允许访问该路径".
       #   例: volumes 里加了 /volume3/Media:/media3  ->  AMANE_SAFE_DIRS: /media,/media2,/media3
       # 想完全不限制(能浏览容器内任意路径, 含 /data 等敏感目录): AMANE_SAFE_DIRS: ALLOW_ALL
+      # 媒体目录白名单：容器内路径，多个用英文逗号。每加一个 volumes 映射就要补一个
+      #   AMANE_SAFE_DIRS: ALLOW_ALL        # 放行所有（不限制）
+      #   AMANE_SAFE_DIRS: /media           # 放行 media
       AMANE_SAFE_DIRS: /media
       TZ: Asia/Shanghai
     restart: unless-stopped
