@@ -17,7 +17,9 @@ services:
     container_name: amane
     # 镜像本身已声明 USER 1000:1000，这里不用再写 user。
     # 需要换成你自己的 uid/gid（例如 NAS 上是 1026:100）才取消注释并同步 chown 目录：
-    # user: "1026:100"
+    # 群晖(DSM)的 ACL 卷: chown/chmod 改不动继承条目, 要让容器以 ACL 里已有写权限的身份跑,
+    # 例如管理员账号是 1026 + administrators 组 101, 就取消下面这行; 详见手册 2.1
+    # user: "1026:101"
     network_mode: bridge
     ports:
       - "8001:8000"
