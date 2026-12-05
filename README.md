@@ -190,6 +190,9 @@ services:
     environment:
       AMANE_DATA_DIR: /data
       AMANE_LOG_DIR: /data/logs
+      # 每加一个 volumes 映射, 都要把对应容器内路径加到这一行(英文逗号分隔), 否则浏览里看不到
+      # 例: 加了 /volume3/Media:/media3 -> AMANE_SAFE_DIRS: /media,/media3
+      # 也可以填 ALLOW_ALL 完全放开(不推荐: 能浏览 /data 等敏感目录)
       AMANE_SAFE_DIRS: /media
       TZ: Asia/Shanghai
 ```

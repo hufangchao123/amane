@@ -83,6 +83,8 @@ class TestListFiles:
     async def test_list_rejects_illegal_paths(self, client: AsyncClient, safe_path, tmp_path):
         outside = await client.get("files", params={"path": str(tmp_path)})
         assert outside.status_code == 403
+        # 报错里必须带上当前允许的目录, 否则用户只知道"被拒"却不知道该加哪个 AMANE_SAFE_DIRS
+        assert "当前允许的目录" in outside.json()["detail"]
         missing = await client.get("files", params={"path": str(safe_path / "nope")})
         assert missing.status_code == 404
 

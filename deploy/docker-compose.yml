@@ -29,6 +29,10 @@ services:
     environment:
       AMANE_DATA_DIR: /data
       AMANE_LOG_DIR: /data/logs
+      # 页面里能浏览 / 建库的目录必须在这里列出, 写的是"容器内路径", 多个用英文逗号分隔, 不能有空格.
+      # 每加一个 volumes 映射, 就要把对应的容器内路径补进来, 否则浏览里会报"不允许访问该路径".
+      #   例: volumes 里加了 /volume3/Media:/media3  ->  AMANE_SAFE_DIRS: /media,/media2,/media3
+      # 想完全不限制(能浏览容器内任意路径, 含 /data 等敏感目录): AMANE_SAFE_DIRS: ALLOW_ALL
       AMANE_SAFE_DIRS: /media
       TZ: Asia/Shanghai
     restart: unless-stopped

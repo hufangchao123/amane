@@ -89,7 +89,15 @@ def _list_files_sync(path: str, base: str | None, show_hidden: bool, safe_dirs: 
 
     # ALLOW_ALL 时 safe_dirs 为 None, 跳过边界检查
     if safe_dirs is not None and not is_any_descendant(target_path, *safe_dirs):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="不允许访问该路径")
+        allowed = "、".join(str(entry) for entry in safe_dirs) or "（空: 还没有媒体库且未显式配置 AMANE_SAFE_DIRS）"
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"不允许访问该路径: {target_path}。当前允许的目录: {allowed}。"
+                "每新增一个卷映射, 都要把对应的容器内路径加到环境变量 AMANE_SAFE_DIRS (英文逗号分隔); "
+                "需要完全不限制可设为 ALLOW_ALL"
+            ),
+        )
 
     if not target_path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"路径不存在: {path}")
