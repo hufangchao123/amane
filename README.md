@@ -199,7 +199,7 @@ services:
     # 必须带仓库地址，裸名会去 Docker Hub；用 :latest 就能一直 pull 到最新，想锁版本换成具体标签
     image: ghcr.io/hufangchao123/amane-enhance:latest
     container_name: amane
-    user: "1000:1000"
+    # 不用写 user：镜像已声明 USER 1000:1000。只有媒体目录属主不是 1000 时才加 user: "1026:101"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
     ports:
       - "8001:8000"
