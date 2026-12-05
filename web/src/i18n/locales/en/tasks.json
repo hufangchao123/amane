@@ -499,7 +499,7 @@
       },
       "exclude": {
         "label": "Excluded",
-        "description": "Paths under the inventory's library root, matched by path component (subtree included); or absolute paths outside the library"
+        "description": "Paths under the inventory's media library folder, matched by path component (subtree included); or absolute paths outside the library"
       },
       "include": {
         "label": "Include",

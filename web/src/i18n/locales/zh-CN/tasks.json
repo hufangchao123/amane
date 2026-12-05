@@ -466,7 +466,7 @@
       },
       "exclude": {
         "label": "排除项",
-        "description": "库内为清单库根下的相对路径 (按路径分量, 含其子树), 库外为绝对路径"
+        "description": "库内为清单里媒体库目录下的相对路径 (按路径分量, 含其子树), 库外为绝对路径"
       },
       "include": {
         "label": "纳入项",
@@ -474,7 +474,7 @@
       },
       "prune_empty_dirs": {
         "label": "删除腾空的目录",
-        "description": "库根与 .amane_trash 除外"
+        "description": "媒体库目录与 .amane_trash 除外"
       }
     },
     "semantic_index": {
