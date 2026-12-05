@@ -152,7 +152,7 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 docker pull ghcr.io/hufangchao123/amane-enhance:latest
 ```
 
-compose 里 `image:` 写同一个地址即可（样例默认就是 `${AMANE_TAG:-latest}`）。以后升级只要：
+compose 里 `image:` 写 `ghcr.io/hufangchao123/amane-enhance:latest` 即可。以后升级只要：
 
 ```bash
 docker compose pull && docker compose up -d
@@ -168,7 +168,7 @@ docker compose pull && docker compose up -d
 ```bash
 curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.32.0-enhance.3/amane-enhance-0.32.0-enhance.3.tar.gz
 gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load     # → amane-enhance:0.32.0-enhance.3（1.52 GB）
-AMANE_TAG=0.32.0-enhance.3 docker compose -f deploy/docker-compose.yml up -d   # 用 tar 包时写具体标签；先按自己的路径改 volume
+# 用 tar 包时：把 compose 里的 image 改成 amane-enhance:0.32.0-enhance.3（本地标签），再 up -d
 ```
 
 实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
@@ -196,8 +196,8 @@ gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load
 ```yaml
 services:
   amane:
-    # 默认 :latest，新版本发布后 `docker compose pull` 即可升级；想锁版本/回滚设 AMANE_TAG=0.32.0-enhance.3
-    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-latest}   # 必须带仓库地址，裸名会去 Docker Hub
+    # 必须带仓库地址，裸名会去 Docker Hub；用 :latest 就能一直 pull 到最新，想锁版本换成具体标签
+    image: ghcr.io/hufangchao123/amane-enhance:latest
     container_name: amane
     user: "1000:1000"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务

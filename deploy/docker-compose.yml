@@ -1,8 +1,8 @@
 # amane-enhance 的部署样例（本分支自建镜像）
 #
 # 用法：
-#   1. image 默认跟随 :latest（新版本发布后 docker compose pull 就能升）;
-#      想锁版本/回滚就设 AMANE_TAG=<上游版本>-enhance.<序号>，例如 AMANE_TAG=0.32.0-enhance.3
+#   1. image 用 :latest（新版本发布后 docker compose pull 就能升）;
+#      想锁版本/回滚就把 latest 换成具体标签，例如 0.32.0-enhance.3
 #   2. 按自己的路径改 data 与 media 的挂载
 #   3. docker compose up -d --force-recreate
 #
@@ -14,7 +14,7 @@
 services:
   amane:
     # 写全路径：裸名 amane-enhance 会被当成 Docker Hub 的 library/amane-enhance，必然超时
-    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-latest}
+    image: ghcr.io/hufangchao123/amane-enhance:latest
     container_name: amane
     # 镜像本身已声明 USER 1000:1000，这里不用再写 user。
     # 需要换成你自己的 uid/gid（例如 NAS 上是 1026:100）才取消注释并同步 chown 目录：
