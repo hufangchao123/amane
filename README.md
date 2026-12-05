@@ -144,13 +144,31 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 
 ## 下载
 
-每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）发布在
+两种拿法。
+
+**① GHCR（推荐，日常升级不用记版本号）**
+
+```bash
+docker pull ghcr.io/hufangchao123/amane-enhance:latest
+```
+
+compose 里 `image:` 写同一个地址即可（样例默认就是 `${AMANE_TAG:-latest}`）。以后升级只要：
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+`latest` 每次发版都会被覆盖成最新构建；具体版本号（`0.32.0-enhance.3` 这种）用来锁定与回滚。
+
+**② 发布包（离线/内网）**
+
+每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）也发布在
 [Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.32.0-enhance.3.tar.gz`）。
 
 ```bash
 curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.32.0-enhance.3/amane-enhance-0.32.0-enhance.3.tar.gz
 gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load     # → amane-enhance:0.32.0-enhance.3（1.52 GB）
-AMANE_TAG=0.32.0-enhance.3 docker compose -f deploy/docker-compose.yml up -d   # 先按自己的路径改 volume
+AMANE_TAG=0.32.0-enhance.3 docker compose -f deploy/docker-compose.yml up -d   # 用 tar 包时写具体标签；先按自己的路径改 volume
 ```
 
 实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
@@ -165,7 +183,7 @@ AMANE_TAG=0.32.0-enhance.3 docker compose -f deploy/docker-compose.yml up -d   #
 
 ```bash
 # 推荐：直接从 GitHub 容器仓库拉（公开，无需登录）
-docker pull ghcr.io/hufangchao123/amane-enhance:0.32.0-enhance.3
+docker pull ghcr.io/hufangchao123/amane-enhance:latest
 
 # 或者：离线发布包（380 MB，Release 页面下载）
 gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load
@@ -178,7 +196,8 @@ gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load
 ```yaml
 services:
   amane:
-    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-0.32.0-enhance.3}   # 必须带仓库地址，裸名会去 Docker Hub
+    # 默认 :latest，新版本发布后 `docker compose pull` 即可升级；想锁版本/回滚设 AMANE_TAG=0.32.0-enhance.3
+    image: ghcr.io/hufangchao123/amane-enhance:${AMANE_TAG:-latest}   # 必须带仓库地址，裸名会去 Docker Hub
     container_name: amane
     user: "1000:1000"
     network_mode: bridge        # 必须写：默认网络到不了同网段的转写服务
