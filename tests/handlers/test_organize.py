@@ -1451,6 +1451,8 @@ async def test_organize_prunes_emptied_source_dir(
     """默认清除本次移动腾空的目录; 库根自身不删."""
     lib_root = tmp_path / "lib"
     library_id, src = await _seed_movable_video(repo, lib_root)
+    # 配了刮削目录 = 明确由使用者管理来源目录, 剪枝按 keep_source_dirs 关闭的口径执行
+    await repo.update_library(library_id, scrape_fail_dir=str(tmp_path / "scrape-failed"))
 
     org = OrganizeHandler(repo, HotSettings(), resource_store)
     payload = OrganizePayload(library_id=library_id)
@@ -1464,6 +1466,26 @@ async def test_organize_prunes_emptied_source_dir(
     assert not src.exists()
     assert not src.parent.exists()
     assert lib_root.is_dir()
+    assert (lib_root / "Studio" / "NSFS-039" / "NSFS-039.mp4").exists()
+
+
+@pytest.mark.asyncio(loop_scope="function")
+async def test_organize_keeps_source_dir_without_scrape_dirs(
+    repo: Repository, resource_store: ResourceStore, tmp_path: Path
+) -> None:
+    """三个刮削目录都没填时, 搬空的子目录默认保留 (使用者的「待整理」不该被程序删掉)."""
+    lib_root = tmp_path / "lib"
+    library_id, src = await _seed_movable_video(repo, lib_root)
+
+    org = OrganizeHandler(repo, HotSettings(), resource_store)
+    payload = OrganizePayload(library_id=library_id)
+    await payload.resolve(repo)
+    result = await org.handle(payload)
+
+    assert result.success is True
+    assert result.result is not None
+    assert result.result.pruned_dirs == 0
+    assert src.parent.is_dir()
     assert (lib_root / "Studio" / "NSFS-039" / "NSFS-039.mp4").exists()
 
 

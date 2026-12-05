@@ -30,6 +30,7 @@ from ...utils.path import path_is_under
 from ...utils.threads import path_is_dir
 from ..delete import prune_empty_dirs
 from ..rules import publish_roots
+from ..scrape_paths import keeps_source_dirs
 from . import trash
 from .model import library_id_of
 
@@ -134,7 +135,7 @@ async def wash_groups(
                     emptied.add(Path(drop.path).parent)
                     done += 1
                     await _report(progress, done, total, Path(drop.path).name)
-            await _prune(bases, emptied, keep_source_dirs=library.keep_source_dirs)
+            await _prune(bases, emptied, keep_source_dirs=keeps_source_dirs(library))
     await _report(progress, total, total, "done")
     return report
 

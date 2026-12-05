@@ -289,6 +289,9 @@ interface LibraryFormFieldsProps {
 
 export function LibraryFormFields({ value, onChange, showCreateOnly }: LibraryFormFieldsProps) {
   const { t } = useTranslation("library");
+  // 三个刮削目录都没填时后端默认保留来源目录, 这里的开关跟着显示为已打开且不可关.
+  const keepSourceForced =
+    !value.scrape_input_dir && !value.scrape_ok_dir && !value.scrape_fail_dir;
   const { data: schema } = useQuery(getPathTemplateSchemaOptions());
   const [sidecarOpen, setSidecarOpen] = useState<string | null>(null);
 
@@ -637,9 +640,13 @@ export function LibraryFormFields({ value, onChange, showCreateOnly }: LibraryFo
             />
           </>
         )}
-        <FieldChrome label={t("keepSourceDirs.label")} description={t("keepSourceDirs.hint")}>
+        <FieldChrome
+          label={t("keepSourceDirs.label")}
+          description={t(keepSourceForced ? "keepSourceDirs.autoHint" : "keepSourceDirs.hint")}
+        >
           <Switch
-            checked={value.keep_source_dirs}
+            checked={keepSourceForced || value.keep_source_dirs}
+            disabled={keepSourceForced}
             onChange={(e) => onChange({ ...value, keep_source_dirs: e.currentTarget.checked })}
             aria-label={t("keepSourceDirs.label")}
           />

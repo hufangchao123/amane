@@ -100,7 +100,9 @@ class TestMediaPurge:
         root = tmp_path / "p5"
         nested = root / "演员" / "AD-5"
         nested.mkdir(parents=True)
-        library = await repo.create_library(name="lib-ad5", path=str(root))
+        library = await repo.create_library(
+            name="lib-ad5", path=str(root), scrape_fail_dir=str(tmp_path / "scrape-failed")
+        )
         assert library.id is not None
         path = nested / "AD-5.mp4"
         path.write_bytes(b"x" * 64)

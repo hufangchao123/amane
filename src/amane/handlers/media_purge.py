@@ -15,6 +15,7 @@ import structlog
 
 from ..library.delete import ancestor_dirs, prune_empty_dirs, same_path
 from ..library.rules import TRASH_DIRNAME, WASH_TRASH_DIRNAME, delete_roots, landing_roots, publish_roots
+from ..library.scrape_paths import keeps_source_dirs
 from ..utils.path import is_descendant
 from ..utils.threads import disk_probe, in_thread, path_is_dir
 from ._common import LibraryTaskLocks, media_refresh_followups
@@ -92,7 +93,7 @@ class MediaPurgeHandler(TaskHandler[MediaPurgePayload, MediaPurgeResult]):
             deletable = await self._deletable_metadata(library, payload.metadata_ids, blocked=blocked)
             deleted, _missing_entries = await self._repo.batch_delete_metadata(deletable)
             result.metadata_deleted = deleted
-            if payload.prune_empty_dirs and removed and not library.keep_source_dirs:
+            if payload.prune_empty_dirs and removed and not keeps_source_dirs(library):
                 result.pruned_dirs = await self._prune(library, removed)
 
         logger.info(

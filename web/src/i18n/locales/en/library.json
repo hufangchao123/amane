@@ -289,7 +289,8 @@
   },
   "keepSourceDirs": {
     "label": "Keep emptied source dirs",
-    "hint": "By default emptied folders are removed level by level (the library folder itself always stays). With this on, organize and scrape transfer leave empty folders in place, which suits downloaders that reuse a fixed folder."
+    "hint": "By default emptied folders are removed level by level (the library folder itself always stays). With this on, organize and scrape transfer leave empty folders in place, which suits downloaders that reuse a fixed folder.",
+    "autoHint": "On automatically when none of the three directories is set: emptied subfolders (such as your own inbox folder) are kept instead of being deleted."
   },
   "upload": {
     "action": "Upload subtitle",

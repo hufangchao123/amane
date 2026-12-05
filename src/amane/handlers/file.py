@@ -23,6 +23,7 @@ from ..library import (
     scope_roots,
 )
 from ..library.rules import is_in_trash
+from ..library.scrape_paths import keeps_source_dirs
 from ..media import ResourceStore, allows_poster_crop, apply_cover_watermarks_from_info, crop_poster
 from ..media import write_nfo as write_nfo_file
 from ..media.resource_store import internal_url_hash
@@ -624,7 +625,9 @@ class OrganizeHandler(TaskHandler[OrganizePayload, OrganizeResult]):
         total = len(live)
         # 只有移动方式会移走源文件, 复制 / 硬链接 / 符号链接不腾空目录.
         prune_candidates: set[Path] = set()
-        collect_prune = payload.prune_empty_dirs and library.move_mode is MoveMode.MOVE and not library.keep_source_dirs
+        collect_prune = (
+            payload.prune_empty_dirs and library.move_mode is MoveMode.MOVE and not keeps_source_dirs(library)
+        )
         if total == 0:
             await self.report_progress(1, 1, "done")
         else:

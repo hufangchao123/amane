@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 from ..db.models import TaskType
 from ..library.delete import same_path
+from ..library.scrape_paths import keeps_source_dirs
 from ..library.transfer import scrape_transfer_destination, transfer_scrape_result
 from ..utils.threads import path_exists
 from ._common import media_refresh_followups, refresh_external_subtitle, wash_scan_followups
@@ -114,7 +115,7 @@ class ScrapeTransferHandler(TaskHandler[ScrapeTransferPayload, ScrapeTransferRes
             destination,
             library.subtitle_extensions,
             keep_dir=Path(library.path),
-            keep_source_dirs=library.keep_source_dirs,
+            keep_source_dirs=keeps_source_dirs(library),
             stop_dirs=configured_roots(library),
             sidecars_only=already_there,
             sidecar_dir=Path(payload.source_dir) if payload.source_dir else None,

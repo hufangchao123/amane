@@ -47,7 +47,13 @@ async def test_delete_executes_inventory(repo: Repository, tmp_path: Path) -> No
     ad = lib_root / "work" / "ad-1.mkv"
     ad.write_bytes(b"x" * 10)
     (lib_root / "empty").mkdir()
-    lib = await repo.create_library(name="t", path=str(lib_root), write_nfo=False, blacklist_patterns=["ad-"])
+    lib = await repo.create_library(
+        name="t",
+        path=str(lib_root),
+        write_nfo=False,
+        blacklist_patterns=["ad-"],
+        scrape_fail_dir=str(tmp_path / "scrape-failed"),
+    )
     assert lib.id is not None
     row = await repo.create_media_file(lib.id, path=str(ad), number="AD-1")
     assert row.id is not None
@@ -89,7 +95,13 @@ async def test_delete_executed_inventory_refused(repo: Repository, tmp_path: Pat
     lib_root = tmp_path / "lib"
     lib_root.mkdir()
     (lib_root / "ad.mkv").write_bytes(b"x")
-    lib = await repo.create_library(name="t", path=str(lib_root), write_nfo=False, blacklist_patterns=["ad"])
+    lib = await repo.create_library(
+        name="t",
+        path=str(lib_root),
+        write_nfo=False,
+        blacklist_patterns=["ad"],
+        scrape_fail_dir=str(tmp_path / "scrape-failed"),
+    )
     assert lib.id is not None
     store = InventoryStore()
     inventory_id = await _inventory_id(repo, store, lib.id)
@@ -296,7 +308,13 @@ async def test_delete_prunes_ancestors_only(repo: Repository, tmp_path: Path) ->
     (lib_root / "a" / "b").mkdir(parents=True)
     (lib_root / "a" / "b" / "ad.mkv").write_bytes(b"x")
     (lib_root / "preexisting").mkdir()
-    lib = await repo.create_library(name="t", path=str(lib_root), write_nfo=False, blacklist_patterns=["ad"])
+    lib = await repo.create_library(
+        name="t",
+        path=str(lib_root),
+        write_nfo=False,
+        blacklist_patterns=["ad"],
+        scrape_fail_dir=str(tmp_path / "scrape-failed"),
+    )
     assert lib.id is not None
     store = InventoryStore()
 
@@ -364,7 +382,9 @@ async def test_delete_reverifies_target_that_gained_media(repo: Repository, tmp_
     target.mkdir(parents=True)
     if layout == "orphan":
         (target / "NSFS-039.nfo").write_bytes(b"x")
-    lib = await repo.create_library(name="t", path=str(lib_root), write_nfo=False)
+    lib = await repo.create_library(
+        name="t", path=str(lib_root), write_nfo=False, scrape_fail_dir=str(tmp_path / "scrape-failed")
+    )
     assert lib.id is not None
     store = InventoryStore()
     _age_for_orphan(lib_root)
@@ -538,7 +558,9 @@ async def test_delete_removes_orphan_container_entries(
             path.mkdir(parents=True)
         else:
             path.write_bytes(b"x" * 5)
-    lib = await repo.create_library(name="t", path=str(lib_root), write_nfo=False)
+    lib = await repo.create_library(
+        name="t", path=str(lib_root), write_nfo=False, scrape_fail_dir=str(tmp_path / "scrape-failed")
+    )
     assert lib.id is not None
     store = InventoryStore()
     _age_for_orphan(lib_root)

@@ -27,6 +27,7 @@ from ..library import (
 )
 from ..library.cleanup.orphan import JunkKind, classify_junk
 from ..library.rules import delete_roots
+from ..library.scrape_paths import keeps_source_dirs
 from ..utils.path import is_name_surrogate, path_key
 from ..utils.threads import in_thread, path_is_dir
 from ._common import LibraryTaskLocks, media_refresh_followups
@@ -158,7 +159,7 @@ class DeleteHandler(TaskHandler[DeletePayload, DeleteResult]):
         indexed = await self._delete_index_rows(inventory.library_id, removed_paths)
         pruned = 0
         # 库上要求保留来源目录时, 整理与刮削后转移都不删空目录, 删除任务也要一致.
-        if payload.prune_empty_dirs and removed_paths and not library.keep_source_dirs:
+        if payload.prune_empty_dirs and removed_paths and not keeps_source_dirs(library):
             candidates: set[Path] = set()
             for path in removed_paths:
                 candidates.update(ancestor_dirs(path, library_root=library_root, bases=bases))

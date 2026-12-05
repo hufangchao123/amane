@@ -7,8 +7,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-__all__ = ["check_scrape_dirs"]
+if TYPE_CHECKING:
+    from ..db.models import Library
+
+__all__ = ["check_scrape_dirs", "keeps_source_dirs"]
 
 
 def _reject_overlap(path: Path, other: Path, *, field: str, other_name: str) -> str | None:
@@ -68,3 +72,15 @@ def check_scrape_dirs(
     if len(targets) == 2 and targets[0][1] == targets[1][1]:
         return "成功目录与失败目录不能相同"
     return None
+
+
+def keeps_source_dirs(library: Library) -> bool:
+    """搬空后是否保留来源目录.
+
+    显式打开 (``library.keep_source_dirs``) 就保留; 三个刮削目录都没填时也默认保留 —— 这种配置下
+    来源目录就是使用者自己整理的子文件夹 (例如库根下的 ``待整理``), 删掉它下载器会报错, 而且空目录
+    是使用者的组织方式, 不该由程序决定去留.
+    """
+    if library.keep_source_dirs:
+        return True
+    return not any((library.scrape_input_dir, library.scrape_ok_dir, library.scrape_fail_dir))
