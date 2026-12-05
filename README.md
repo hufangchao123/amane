@@ -133,9 +133,9 @@ NFO 修补、演员头像校验、超分三张卡按库触发，跑完自动刷�
 
 | 地方 | 形式 | 例子 |
 |---|---|---|
-| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.32.0-enhance.3` |
-| Release 标签 | `v<同上>` | `v0.32.0-enhance.3` |
-| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.32.0-enhance.3.tar.gz` |
+| 镜像标签 | `<上游版本>-enhance.<序号>` | `amane-enhance:0.32.0-enhance.4` |
+| Release 标签 | `v<同上>` | `v0.32.0-enhance.4` |
+| Release 资产 | `amane-enhance-<同上>.tar.gz` | `amane-enhance-0.32.0-enhance.4.tar.gz` |
 | 页面「版本」/ `/api/health` | `<上游版本>+enhance.<序号>` | `0.32.0+enhance.1` |
 
 - 序号是「同一上游版本内的第 n 次发版」，上游升版后重置为 `.1`。
@@ -158,17 +158,17 @@ compose 里 `image:` 写 `ghcr.io/hufangchao123/amane-enhance:latest` 即可。�
 docker compose pull && docker compose up -d
 ```
 
-`latest` 每次发版都会被覆盖成最新构建；具体版本号（`0.32.0-enhance.3` 这种）用来锁定与回滚。
+`latest` 每次发版都会被覆盖成最新构建；具体版本号（`0.32.0-enhance.4` 这种）用来锁定与回滚。
 
 **② 发布包（离线/内网）**
 
 每个版本的纯净镜像（不含配置、数据库、密钥与媒体文件）也发布在
-[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.32.0-enhance.3.tar.gz`）。
+[Releases](https://github.com/hufangchao123/amane-enhance/releases)，资产名形如 `amane-enhance-<上游版本>-enhance.<序号>.tar.gz`（当前 `amane-enhance-0.32.0-enhance.4.tar.gz`）。
 
 ```bash
-curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.32.0-enhance.3/amane-enhance-0.32.0-enhance.3.tar.gz
-gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load     # → amane-enhance:0.32.0-enhance.3（1.52 GB）
-# 用 tar 包时：把 compose 里的 image 改成 amane-enhance:0.32.0-enhance.3（本地标签），再 up -d
+curl -fLO https://github.com/hufangchao123/amane-enhance/releases/download/v0.32.0-enhance.4/amane-enhance-0.32.0-enhance.4.tar.gz
+gunzip -c amane-enhance-0.32.0-enhance.4.tar.gz | docker load     # → amane-enhance:0.32.0-enhance.4（1.52 GB）
+# 用 tar 包时：把 compose 里的 image 改成 amane-enhance:0.32.0-enhance.4（本地标签），再 up -d
 ```
 
 实测：357 MB 资产直连下载约 12 秒；**不要给下载套代理**（经代理只有几十 KB/s）。完整步骤与踩坑见 [`docs/部署指南.md`](docs/部署指南.md)。
@@ -186,7 +186,7 @@ gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load     # → amane-en
 docker pull ghcr.io/hufangchao123/amane-enhance:latest
 
 # 或者：离线发布包（380 MB，Release 页面下载）
-gunzip -c amane-enhance-0.32.0-enhance.3.tar.gz | docker load
+gunzip -c amane-enhance-0.32.0-enhance.4.tar.gz | docker load
 ```
 
 > 别写 `docker pull amane` —— 不带仓库地址会去 Docker Hub 找 `library/amane`，我们的镜像不在那里，只会得到 `context deadline exceeded`。

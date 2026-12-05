@@ -2,7 +2,7 @@
 #
 # 用法：
 #   1. image 用 :latest（新版本发布后 docker compose pull 就能升）;
-#      想锁版本/回滚就把 latest 换成具体标签，例如 0.32.0-enhance.3
+#      想锁版本/回滚就把 latest 换成具体标签，例如 0.32.0-enhance.4
 #   2. 按自己的路径改 data 与 media 的挂载
 #   3. docker compose up -d --force-recreate
 #
